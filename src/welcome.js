@@ -1,40 +1,40 @@
 let userName = localStorage.getItem('userName') || 'Sowhale';
 
-// 集中管理欢迎消息的颜色逻辑
+// ウェルカムメッセージの色ロジックを一元管理
 const WelcomeManager = {
     colorCache: {
         lastBackground: null,
         lastTextColor: null
     },
 
-    // 初始化方法
+    // 初期化メソッド
     initialize() {
-        // 先检查欢迎语是否应该显示，再更新内容
+        // ウェルカムメッセージを表示すべきか先に確認してからコンテンツを更新
         chrome.storage.sync.get(['showWelcomeMessage'], (result) => {
             const welcomeElement = document.getElementById('welcome-message');
             if (welcomeElement) {
-                // 立即设置显示状态，避免闪烁
+                // 点滅を避けるためすぐに表示状態を設定
                 welcomeElement.style.display = result.showWelcomeMessage !== false ? '' : 'none';
-                
-                // 只有在需要显示时才更新内容
+
+                // 表示が必要な場合のみコンテンツを更新
                 if (result.showWelcomeMessage !== false) {
-                    this.updateWelcomeMessage(false); // 传入false表示不再检查显示状态
+                    this.updateWelcomeMessage(false); // falseを渡すことで表示状態の確認を省略
                 }
             }
-            
-            // 继续其他初始化
+
+            // その他の初期化を続行
             this.initializeColorCache();
             this.setupEventListeners();
             this.setupThemeChangeListener();
         });
     },
 
-    // 更新欢迎消息
+    // ウェルカムメッセージを更新
     updateWelcomeMessage(checkVisibility = true) {
         const now = new Date();
         const hours = now.getHours();
         let greeting;
-        
+
         if (hours < 12) {
             greeting = window.getLocalizedMessage('morningGreeting');
         } else if (hours < 18) {
@@ -47,25 +47,25 @@ const WelcomeManager = {
         const welcomeElement = document.getElementById('welcome-message');
         if (welcomeElement) {
             welcomeElement.textContent = welcomeMessage;
-            
-            // 只有在需要时才检查显示状态
+
+            // 必要な場合のみ表示状態を確認
             if (checkVisibility) {
                 chrome.storage.sync.get(['showWelcomeMessage'], (result) => {
                     welcomeElement.style.display = result.showWelcomeMessage !== false ? '' : 'none';
                 });
             }
-            
+
             this.adjustTextColor(welcomeElement);
         }
     },
 
-    // 初始化颜色缓存
+    // カラーキャッシュを初期化
     initializeColorCache() {
         const computedStyle = window.getComputedStyle(document.documentElement);
         const backgroundColor = computedStyle.backgroundColor;
         const backgroundImage = document.body.style.backgroundImage;
-        
-        // 计算初始文字颜色
+
+        // 初期文字色を計算
         if (backgroundColor && backgroundColor !== 'rgba(0, 0, 0, 0)' && backgroundColor !== 'transparent') {
             const rgb = backgroundColor.match(/\d+/g);
             if (rgb && rgb.length >= 3) {
@@ -73,35 +73,35 @@ const WelcomeManager = {
                 this.colorCache.lastTextColor = brightness > 128 ? 'rgba(51, 51, 51, 0.9)' : 'rgba(255, 255, 255, 0.9)';
             }
         }
-        
+
         this.colorCache.lastBackground = backgroundImage !== 'none' ? backgroundImage : backgroundColor;
-        
-        // 应用初始颜色
+
+        // 初期色を適用
         const welcomeElement = document.getElementById('welcome-message');
         if (welcomeElement) {
             welcomeElement.style.color = this.colorCache.lastTextColor || 'rgba(51, 51, 51, 0.9)';
         }
     },
 
-    // 调整文字颜色
+    // 文字色を調整
     adjustTextColor(element) {
         const computedStyle = window.getComputedStyle(document.documentElement);
         const backgroundColor = computedStyle.backgroundColor;
         const backgroundImage = document.body.style.backgroundImage;
         const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
-        
-        // 处理纯色背景的情况
+
+        // 単色背景の場合を処理
         if (!backgroundImage || backgroundImage === 'none') {
-            // 如果是暗色模式，直接使用亮色文本
+            // ダークモードの場合は明るい文字色を直接使用
             if (isDarkMode) {
                 element.style.color = 'rgba(255, 255, 255, 0.9)';
                 this.colorCache.lastTextColor = 'rgba(255, 255, 255, 0.9)';
                 return;
             }
-            
-            // 亮色模式下，根据背景色计算文字颜色
-            let textColor = 'rgba(51, 51, 51, 0.9)'; // 默认深色文本
-            
+
+            // ライトモードでは背景色から文字色を計算
+            let textColor = 'rgba(51, 51, 51, 0.9)'; // デフォルトの濃色テキスト
+
             if (backgroundColor && backgroundColor !== 'rgba(0, 0, 0, 0)' && backgroundColor !== 'transparent') {
                 const rgb = backgroundColor.match(/\d+/g);
                 if (rgb && rgb.length >= 3) {
@@ -109,37 +109,37 @@ const WelcomeManager = {
                     textColor = brightness > 128 ? 'rgba(51, 51, 51, 0.9)' : 'rgba(255, 255, 255, 0.9)';
                 }
             }
-            
+
             this.colorCache.lastTextColor = textColor;
             element.style.color = textColor;
             return;
         }
 
-        // 处理壁纸背景的情况
+        // 壁紙背景の場合を処理
         if (backgroundImage && backgroundImage !== 'none') {
-            // 先检查缓存
+            // キャッシュを先に確認
             if (this.colorCache.lastBackground === backgroundImage && this.colorCache.lastTextColor) {
                 element.style.color = this.colorCache.lastTextColor;
-                // 如果有缓存，仍然进行新的计算，但不设置临时的白色文本
+                // キャッシュがある場合も新しい計算を行うが、暫定の白色テキストは設定しない
             } else {
-                // 只有在没有缓存时才设置临时的白色文本
+                // キャッシュがない場合のみ暫定の白色テキストを設定
                 element.style.color = 'rgba(255, 255, 255, 0.9)';
             }
-            
-            // 进行新的计算...
+
+            // 新しい計算を実行...
             const img = new Image();
             img.crossOrigin = "Anonymous";
             img.src = backgroundImage.slice(5, -2);
-            
+
             img.onload = () => {
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
                 const sampleSize = 50;
 
-                // 获取欢迎文字元素的位置和尺寸
+                // ウェルカムテキスト要素の位置とサイズを取得
                 const elementRect = element.getBoundingClientRect();
-                
-                // 计算采样区域
+
+                // サンプリング領域を計算
                 const sampleArea = {
                     x: Math.max(0, elementRect.x),
                     y: Math.max(0, elementRect.y),
@@ -147,21 +147,21 @@ const WelcomeManager = {
                     height: Math.min(elementRect.height, window.innerHeight)
                 };
 
-                // 设置画布尺寸
+                // キャンバスのサイズを設定
                 canvas.width = sampleSize;
                 canvas.height = sampleSize;
 
-                // 计算图片在背景中的实际尺寸和位置
+                // 背景内の画像の実際のサイズと位置を計算
                 const backgroundSize = getComputedStyle(document.body).backgroundSize;
                 const backgroundPosition = getComputedStyle(document.body).backgroundPosition;
-                
-                // 计算图片的缩放比例
+
+                // 画像のスケール比率を計算
                 const scale = {
                     x: img.width / window.innerWidth,
                     y: img.height / window.innerHeight
                 };
 
-                // 根据背景属性计算实际的采样区域
+                // 背景プロパティに基づいて実際のサンプリング領域を計算
                 const sourceArea = {
                     x: (sampleArea.x * scale.x),
                     y: (sampleArea.y * scale.y),
@@ -169,11 +169,11 @@ const WelcomeManager = {
                     height: (sampleArea.height * scale.y)
                 };
 
-                // 绘制采样区域到画布
+                // サンプリング領域をキャンバスに描画
                 ctx.drawImage(
                     img,
-                    sourceArea.x, sourceArea.y, sourceArea.width, sourceArea.height,  // 源图像区域
-                    0, 0, sampleSize, sampleSize  // 目标画布区域
+                    sourceArea.x, sourceArea.y, sourceArea.width, sourceArea.height,  // ソース画像領域
+                    0, 0, sampleSize, sampleSize  // 描画先キャンバス領域
                 );
 
                 try {
@@ -182,7 +182,7 @@ const WelcomeManager = {
                     let r = 0, g = 0, b = 0;
                     let count = 0;
 
-                    // 计算采样区域的平均颜色
+                    // サンプリング領域の平均色を計算
                     for (let x = 0, len = data.length; x < len; x += 4) {
                         r += data[x];
                         g += data[x + 1];
@@ -201,17 +201,17 @@ const WelcomeManager = {
                         brightness
                     });
 
-                    const textColor = brightness > 128 ? 
-                        'rgba(51, 51, 51, 0.9)' : 
+                    const textColor = brightness > 128 ?
+                        'rgba(51, 51, 51, 0.9)' :
                         'rgba(255, 255, 255, 0.9)';
-                    
-                    // 更新缓存和应用颜色
+
+                    // キャッシュを更新して色を適用
                     this.colorCache.lastBackground = backgroundImage;
                     this.colorCache.lastTextColor = textColor;
                     element.style.color = textColor;
                     element.style.transition = 'color 0.3s ease';
                 } catch (error) {
-                    console.error('分析背景颜色失败:', error, {
+                    console.error('背景色の分析に失敗しました:', error, {
                         sampleArea,
                         sourceArea
                     });
@@ -220,23 +220,23 @@ const WelcomeManager = {
             };
 
             img.onerror = () => {
-                console.error('背景图片加载失败');
+                console.error('背景画像の読み込みに失敗しました');
                 if (!this.colorCache.lastTextColor) {
-                    // 只有在没有缓存颜色时才设置默认颜色
+                    // キャッシュされた色がない場合のみデフォルト色を設定
                     element.style.color = 'rgba(255, 255, 255, 0.9)';
                 }
             };
 
-            // 在图片加载过程中先使用白色文本
+            // 画像の読み込み中は白色テキストを使用
             element.style.color = 'rgba(255, 255, 255, 0.9)';
             return;
         }
     },
 
-    // 设置事件监听器
+    // イベントリスナーを設定
     setupEventListeners() {
         document.getElementById('welcome-message').addEventListener('click', () => {
-            // 使用 chrome.i18n.getMessage 获取本地化的提示文本
+            // chrome.i18n.getMessage でローカライズされたプロンプトテキストを取得
             const newUserName = prompt(chrome.i18n.getMessage("namePrompt"), userName);
             if (newUserName && newUserName.trim() !== "") {
                 userName = newUserName.trim();
@@ -245,22 +245,22 @@ const WelcomeManager = {
             }
         });
 
-        // 添加对欢迎消息内容变化的监听
+        // ウェルカムメッセージの内容変化を監視
         const welcomeElement = document.getElementById('welcome-message');
         if (welcomeElement) {
             const observer = new MutationObserver((mutations) => {
                 mutations.forEach((mutation) => {
                     if (mutation.type === 'childList' || mutation.type === 'characterData') {
                         const currentText = welcomeElement.textContent;
-                        // 检查是否缺少用户名
-                        if (currentText && !currentText.includes(userName) && 
+                        // ユーザー名が欠けているか確認
+                        if (currentText && !currentText.includes(userName) &&
                             (currentText.includes('早上好') || currentText.includes('下午好') || currentText.includes('晚上好'))) {
                             this.updateWelcomeMessage();
                         }
                     }
                 });
             });
-            
+
             observer.observe(welcomeElement, {
                 childList: true,
                 characterData: true,
@@ -269,7 +269,7 @@ const WelcomeManager = {
         }
     },
 
-    // 添加主题变化监听方法
+    // テーマ変化の監視メソッドを追加
     setupThemeChangeListener() {
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
@@ -289,12 +289,12 @@ const WelcomeManager = {
     }
 };
 
-// 导出给其他模块使用的方法
+// 他のモジュールへエクスポート
 window.WelcomeManager = WelcomeManager;
 
-// DOM加载完成后初始化
+// DOM読み込み完了後に初期化
 document.addEventListener('DOMContentLoaded', () => {
     WelcomeManager.initialize();
-    // 每分钟更新一次欢迎消息
+    // 1分ごとにウェルカムメッセージを更新
     setInterval(() => WelcomeManager.updateWelcomeMessage(), 60000);
 });

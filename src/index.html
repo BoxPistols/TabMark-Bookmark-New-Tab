@@ -31,7 +31,7 @@
         <li>
           <div class="folder-tab" data-folder-id="123">
             <div class="folder-icon">F</div>
-            <span class="folder-name">文件夹名称</span>
+            <span class="folder-name">フォルダー名</span>
           </div>
         </li>
       </ul>
@@ -57,7 +57,7 @@
               </div>
               <ul id="search-suggestions" class="search-suggestions"></ul>
               <div id="tabs-container" class="tabs">
-                <span data-i18n="searchTips" class="search-tips">本次使用</span>
+                <span data-i18n="searchTips" class="search-tips">今回の利用</span>
               </div>
             </div>
           </form>
@@ -65,14 +65,14 @@
       </div>
       <div class="quick-links-wrapper">
         <div id="quick-links" class="quick-links-container">
-          <!-- 占位符将由JavaScript动态生成 -->
+          <!-- プレースホルダーはJavaScriptによって動的に生成されます -->
         </div>
       </div>
       <div class="bookmarks-container">
         <div id="folder-name" class="folder-name">
         </div>
         <div class="flex flex-wrap gap-4 justify-center flex-grow" id="bookmarks-list">
-          <!-- 添加占位符 -->
+          <!-- プレースホルダーを追加 -->
           <div class="bookmark-placeholder"></div>
           <div class="bookmark-placeholder"></div>
           <div class="bookmark-placeholder"></div>
@@ -88,13 +88,13 @@
           <div class="bookmark-placeholder"></div>
           <div class="bookmark-placeholder"></div>
 
-          <!-- 可以根据需要添加更多占位符 -->
+          <!-- 必要に応じてプレースホルダーを追加できます -->
         </div>
       </div>
-      <!-- 添加默认文件夹切换区域 -->
+      <!-- デフォルトフォルダー切り替えエリアを追加 -->
       <div class="default-folders-tabs">
         <div class="tabs-container">
-          <!-- 文件夹标签将通过JS动态生成 -->
+          <!-- フォルダータブはJSによって動的に生成されます -->
         </div>
       </div>
       <!-- Edit Bookmark Dialog -->
@@ -120,17 +120,17 @@
           <span class="close-category-button">&times;</span>
           <h2 data-i18n="renameFolderTitle"></h2>
           <form id="edit-category-form">
-            <label for="edit-category-name" data-i18n="nameLabel">名称</label>
+            <label for="edit-category-name" data-i18n="nameLabel">名前</label>
             <input type="text" id="edit-category-name" name="name" required>
             <div class="form-buttons">
-              <button type="button" class="cancel-category-button" data-i18n="cancelButton">取消</button>
+              <button type="button" class="cancel-category-button" data-i18n="cancelButton">キャンセル</button>
               <button type="submit" data-i18n="saveButton">保存</button>
             </div>
           </form>
         </div>
       </div>
       <footer class="bg-gray-50 text-center p-4 border-t border-gray-200 mt-4">
-      <!-- 新增的进度条容器 -->
+      <!-- 新しく追加されたプログレスバーコンテナ -->
       <div id="year-progress" class="year-progress-container"></div>
       </footer>
       <div id="side-panel-content" class="side-panel-content">
@@ -139,7 +139,7 @@
     </main>
   </div>
   <div id="more-button-toast" class="toast">
-    <p data-i18n="moreSearchSupportToast">更多搜索支持正在开发中...</p>
+    <p data-i18n="moreSearchSupportToast">さらに多くの検索サポートを開発中...</p>
   </div>
 
   <script src="Sortable.min.js"></script>
@@ -168,7 +168,7 @@
       <div class="tip-content">
         <span class="material-icons">info</span>
         <div class="tip-text">
-          <p data-i18n="settingsUpdateTip">你可以在这里设置背景颜色、壁纸、悬浮球功能...</p>
+          <p data-i18n="settingsUpdateTip">ここで背景色、壁紙、フローティングボール機能などを設定できます...</p>
         </div>
         <button class="tip-close">
           <span class="material-icons">close</span>
@@ -177,40 +177,40 @@
       <div class="tip-arrow"></div>
     </div>
   </div>
-  <!-- 在 body 标签结束前添加 -->
+  <!-- body タグの終了前に追加 -->
   <div id="settings-sidebar" class="settings-sidebar">
     <div class="settings-sidebar-content">
       <div class="settings-sidebar-header">
-        <h2 class="settings-modal-title" data-i18n="settingsTitle">设置</h2>
+        <h2 class="settings-modal-title" data-i18n="settingsTitle">設定</h2>
         <span class="settings-sidebar-close">&times;</span>
       </div>
       <div class="settings-layout">
         <div class="settings-sidebar-nav">
-          <button class="settings-tab-button active" data-tab="appearance" data-i18n="appearanceTab">外观设置</button>
-          <button class="settings-tab-button" data-tab="layout" data-i18n="layoutTab">布局设置</button>
-          <button class="settings-tab-button" data-tab="search" data-i18n="searchTab">搜索设置</button>
-          <button class="settings-tab-button" data-tab="floating-ball" data-i18n="floatingBallTab">悬浮球设置</button>
-          <button class="settings-tab-button" data-tab="quick-links" data-i18n="quickLinksTab">网站推荐</button>
-          <button class="settings-tab-button" data-tab="link-opening" data-i18n="linkOpeningTab">链接打开方式</button>
-          <button class="settings-tab-button" data-tab="bookmark-management" data-i18n="bookmarkManagementTab">书签管理</button>
-          <button class="settings-tab-button" data-tab="wheel-switching" data-i18n="wheelSwitchingTab">滚轮切换</button>
-          <button class="settings-tab-button" data-tab="shortcuts" data-i18n="shortcutsTab">快捷键</button>
-          <button class="settings-tab-button" data-tab="donate" data-i18n="donateTab">支持我们</button>
-          <button class="settings-tab-button" data-tab="about" data-i18n="aboutTab">关于</button>
+          <button class="settings-tab-button active" data-tab="appearance" data-i18n="appearanceTab">外観設定</button>
+          <button class="settings-tab-button" data-tab="layout" data-i18n="layoutTab">レイアウト設定</button>
+          <button class="settings-tab-button" data-tab="search" data-i18n="searchTab">検索設定</button>
+          <button class="settings-tab-button" data-tab="floating-ball" data-i18n="floatingBallTab">フローティングボール設定</button>
+          <button class="settings-tab-button" data-tab="quick-links" data-i18n="quickLinksTab">おすすめサイト</button>
+          <button class="settings-tab-button" data-tab="link-opening" data-i18n="linkOpeningTab">リンクの開き方</button>
+          <button class="settings-tab-button" data-tab="bookmark-management" data-i18n="bookmarkManagementTab">ブックマーク管理</button>
+          <button class="settings-tab-button" data-tab="wheel-switching" data-i18n="wheelSwitchingTab">スクロール切り替え</button>
+          <button class="settings-tab-button" data-tab="shortcuts" data-i18n="shortcutsTab">ショートカットキー</button>
+          <button class="settings-tab-button" data-tab="donate" data-i18n="donateTab">サポート</button>
+          <button class="settings-tab-button" data-tab="about" data-i18n="aboutTab">について</button>
         </div>
         <div class="settings-content">
           <div id="appearance-settings" class="settings-tab-content active">
-            
-            <h4 class="settings-section-title" data-i18n="themeTitle">主题设置</h4>
+
+            <h4 class="settings-section-title" data-i18n="themeTitle">テーマ設定</h4>
             <div class="theme-setting-section">
               <select id="theme-select" class="theme-select">
-                <option value="light" data-i18n="lightTheme">浅色</option>
-                <option value="dark" data-i18n="darkTheme">深色</option>
-                <option value="auto" data-i18n="autoTheme">跟随系统</option>
+                <option value="light" data-i18n="lightTheme">ライト</option>
+                <option value="dark" data-i18n="darkTheme">ダーク</option>
+                <option value="auto" data-i18n="autoTheme">システムに合わせる</option>
               </select>
             </div>
-            
-            <h4 class="settings-section-title" data-i18n="solidBackgroundTitle">纯色背景</h4>
+
+            <h4 class="settings-section-title" data-i18n="solidBackgroundTitle">単色背景</h4>
             <div class="settings-background-options">
               <div class="settings-bg-option gradient-background-1" data-bg="gradient-background-1"></div>
               <div class="settings-bg-option gradient-background-2" data-bg="gradient-background-2"></div>
@@ -220,41 +220,41 @@
               <div class="settings-bg-option gradient-background-6" data-bg="gradient-background-6"></div>
               <div class="settings-bg-option gradient-background-7" data-bg="gradient-background-7"></div>
             </div>
-            
+
             <div class="wallpaper-section">
 
-              <h4 class="settings-section-title" data-i18n="bingWallpapersTitle">必应壁纸</h4>
-              <!-- 必应壁纸区域 -->
+              <h4 class="settings-section-title" data-i18n="bingWallpapersTitle">Bing壁紙</h4>
+              <!-- Bing壁紙エリア -->
               <div class="bing-wallpapers-section">
                 <div class="bing-wallpapers-grid">
-                  <!-- 必应壁纸将通过 JS 动态加载 -->
+                  <!-- Bing壁紙はJSによって動的に読み込まれます -->
                 </div>
               </div>
-              
-              <h4 class="settings-section-title" data-i18n="presetWallpaperTitle">预设壁纸</h4>
+
+              <h4 class="settings-section-title" data-i18n="presetWallpaperTitle">プリセット壁紙</h4>
               <div class="wallpaper-options">
                 <div class="wallpaper-option" data-wallpaper-url="../images/wallpapers/preset1.jpg"></div>
                 <div class="wallpaper-option" data-wallpaper-url="../images/wallpapers/preset2.jpg"></div>
-                <!-- 添加更多预设壁纸 -->
+                <!-- さらにプリセット壁紙を追加 -->
               </div>
               <div class="wallpaper-actions">
                 <button id="reset-wallpaper" class="reset-button">
                   <span class="material-icons">refresh</span>
-                  <span data-i18n="resetWallpaper">恢复默认背景</span>
+                  <span data-i18n="resetWallpaper">デフォルト背景に戻す</span>
                 </button>
                 <label for="upload-wallpaper" class="upload-wallpaper-label">
                   <span class="material-icons">upload</span>
-                  <span data-i18n="uploadWallpaper">上传壁纸</span>
+                  <span data-i18n="uploadWallpaper">壁紙をアップロード</span>
                 </label>
                 <input type="file" id="upload-wallpaper" accept="image/*">
               </div>
             </div>
           </div>
           <div id="layout-settings" class="settings-tab-content">
-            <h3 class="settings-modal-subtitle" data-i18n="layoutSettingsTitle">布局设置</h3>
-            <p data-i18n="layoutSettingsDescription" class="settings-description">自定义界面元素的显示方式。</p>
-            
-            <h4 class="settings-section-title" data-i18n="bookmarkWidthTitle">书签宽度设置</h4>
+            <h3 class="settings-modal-subtitle" data-i18n="layoutSettingsTitle">レイアウト設定</h3>
+            <p data-i18n="layoutSettingsDescription" class="settings-description">インターフェース要素の表示方法をカスタマイズします。</p>
+
+            <h4 class="settings-section-title" data-i18n="bookmarkWidthTitle">ブックマーク幅設定</h4>
             <div id="floating-width-settings">
               <div class="slider-container" style="display: flex; align-items: center; gap: 10px;">
                 <input type="range" id="width-slider" min="100" max="300" step="10" style="flex: 1;">
@@ -263,13 +263,13 @@
                 </div>
               </div>
               <div class="preview-text" style="margin-top: 16px;">
-                <span data-i18n="previewText">每行书签按钮数量：</span>
+                <span data-i18n="previewText">1行あたりのブックマークボタン数：</span>
                 <span id="width-preview-count"></span>
               </div>
             </div>
 
-            <!-- 新增书签卡片高度设置 -->
-            <h4 class="settings-section-title" data-i18n="bookmarkHeightTitle">书签卡片高度</h4>
+            <!-- 新しいブックマークカードの高さ設定 -->
+            <h4 class="settings-section-title" data-i18n="bookmarkHeightTitle">ブックマークカードの高さ</h4>
             <div id="card-height-settings">
               <div class="slider-container" style="display: flex; align-items: center; gap: 10px;">
                 <input type="range" id="height-slider" min="36" max="80" step="4" value="48" style="flex: 1;">
@@ -278,12 +278,12 @@
                 </div>
               </div>
               <div class="preview-text" style="margin-top: 16px;">
-                <span data-i18n="heightPreviewText">调整书签卡片的高度</span>
+                <span data-i18n="heightPreviewText">ブックマークカードの高さを調整</span>
               </div>
             </div>
 
-            <!-- 新增书签容器宽度设置 -->
-            <h4 class="settings-section-title" data-i18n="containerWidthTitle">书签容器宽度</h4>
+            <!-- 新しいブックマークコンテナ幅設定 -->
+            <h4 class="settings-section-title" data-i18n="containerWidthTitle">ブックマークコンテナ幅</h4>
             <div id="container-width-settings">
               <div class="slider-container" style="display: flex; align-items: center; gap: 10px;">
                 <input type="range" id="container-width-slider" min="50" max="100" step="5" value="85" style="flex: 1;">
@@ -292,15 +292,15 @@
                 </div>
               </div>
               <div class="preview-text" style="margin-top: 16px;">
-                <span data-i18n="containerWidthDescription">调整书签容器在页面中的宽度比例</span>
+                <span data-i18n="containerWidthDescription">ページ内のブックマークコンテナの幅の比率を調整</span>
               </div>
             </div>
 
-            <!-- 新增界面元素显示设置 -->
-            <h4 class="settings-section-title" data-i18n="interfaceElementsTitle">界面元素显示</h4>
+            <!-- 新しいインターフェース要素表示設定 -->
+            <h4 class="settings-section-title" data-i18n="interfaceElementsTitle">インターフェース要素の表示</h4>
             <div class="interface-elements-settings">
               <div class="setting-option">
-                <label for="show-welcome-message" class="switch-label" data-i18n="showWelcomeMessage">显示欢迎语</label>
+                <label for="show-welcome-message" class="switch-label" data-i18n="showWelcomeMessage">ウェルカムメッセージを表示</label>
                 <label class="switch">
                   <input type="checkbox" id="show-welcome-message">
                   <span class="slider round"></span>
@@ -308,40 +308,40 @@
               </div>
 
               <div class="setting-option">
-                <label for="show-footer" class="switch-label" data-i18n="showFooter">显示页脚</label>
+                <label for="show-footer" class="switch-label" data-i18n="showFooter">フッターを表示</label>
                 <label class="switch">
                   <input type="checkbox" id="show-footer">
                   <span class="slider round"></span>
                 </label>
               </div>
-                <h4 class="settings-section-title" data-i18n="quickAccessLinksTitle">快捷访问链接</h4>
-                
+                <h4 class="settings-section-title" data-i18n="quickAccessLinksTitle">クイックアクセスリンク</h4>
+
                 <div class="setting-option">
-                  <label for="show-history-link" class="switch-label" data-i18n="showHistoryLink">显示历史记录</label>
+                  <label for="show-history-link" class="switch-label" data-i18n="showHistoryLink">履歴を表示</label>
                   <label class="switch">
                     <input type="checkbox" id="show-history-link">
                     <span class="slider round"></span>
                   </label>
                 </div>
-                
+
                 <div class="setting-option">
-                  <label for="show-downloads-link" class="switch-label" data-i18n="showDownloadsLink">显示下载记录</label>
+                  <label for="show-downloads-link" class="switch-label" data-i18n="showDownloadsLink">ダウンロード履歴を表示</label>
                   <label class="switch">
                     <input type="checkbox" id="show-downloads-link">
                     <span class="slider round"></span>
                   </label>
                 </div>
-                
+
                 <div class="setting-option">
-                  <label for="show-passwords-link" class="switch-label" data-i18n="showPasswordsLink">显示密码管理</label>
+                  <label for="show-passwords-link" class="switch-label" data-i18n="showPasswordsLink">パスワード管理を表示</label>
                   <label class="switch">
                     <input type="checkbox" id="show-passwords-link">
                     <span class="slider round"></span>
                   </label>
                 </div>
-                
+
                 <div class="setting-option">
-                  <label for="show-extensions-link" class="switch-label" data-i18n="showExtensionsLink">显示扩展管理</label>
+                  <label for="show-extensions-link" class="switch-label" data-i18n="showExtensionsLink">拡張機能管理を表示</label>
                   <label class="switch">
                     <input type="checkbox" id="show-extensions-link">
                     <span class="slider round"></span>
@@ -350,41 +350,41 @@
             </div>
           </div>
           <div id="search-settings" class="settings-tab-content">
-            <h3 class="settings-modal-subtitle" data-i18n="searchSettingsTitle">搜索设置</h3>
-            <p data-i18n="searchSettingsDescription">自定义搜索建议的显示内容和行为</p>
-            
-            <h4 class="settings-section-title" data-i18n="searchBoxDisplayTitle">搜索框显示</h4>
+            <h3 class="settings-modal-subtitle" data-i18n="searchSettingsTitle">検索設定</h3>
+            <p data-i18n="searchSettingsDescription">検索候補の表示内容と動作をカスタマイズします</p>
+
+            <h4 class="settings-section-title" data-i18n="searchBoxDisplayTitle">検索ボックスの表示</h4>
             <div class="setting-option">
-              <label for="show-search-box" class="switch-label" data-i18n="showSearchBox">显示搜索框</label>
+              <label for="show-search-box" class="switch-label" data-i18n="showSearchBox">検索ボックスを表示</label>
               <label class="switch">
                 <input type="checkbox" id="show-search-box">
                 <span class="slider round"></span>
               </label>
             </div>
-            
-            <h4 class="settings-section-title" data-i18n="searchSuggestionsTitle">搜索建议设置</h4>
+
+            <h4 class="settings-section-title" data-i18n="searchSuggestionsTitle">検索候補設定</h4>
             <div class="search-suggestions-settings">
               <div class="setting-option">
-                <label for="show-history-suggestions" class="switch-label" data-i18n="showHistorySuggestions">显示历史记录建议</label>
+                <label for="show-history-suggestions" class="switch-label" data-i18n="showHistorySuggestions">履歴の候補を表示</label>
                 <label class="switch">
                   <input type="checkbox" id="show-history-suggestions">
                   <span class="slider round"></span>
                 </label>
               </div>
-              
+
               <div class="setting-option">
-                <label for="show-bookmark-suggestions" class="switch-label" data-i18n="showBookmarkSuggestions">显示书签建议</label>
+                <label for="show-bookmark-suggestions" class="switch-label" data-i18n="showBookmarkSuggestions">ブックマークの候補を表示</label>
                 <label class="switch">
                   <input type="checkbox" id="show-bookmark-suggestions">
                   <span class="slider round"></span>
                 </label>
               </div>
             </div>
-            
-            <h4 class="settings-section-title" data-i18n="searchResultsOpeningTitle">搜索结果打开方式</h4>
+
+            <h4 class="settings-section-title" data-i18n="searchResultsOpeningTitle">検索結果の開き方</h4>
             <div class="search-opening-settings">
               <div class="setting-option">
-                <label for="open-search-in-new-tab" class="switch-label" data-i18n="openSearchInNewTab">在新标签页中打开搜索结果</label>
+                <label for="open-search-in-new-tab" class="switch-label" data-i18n="openSearchInNewTab">新しいタブで検索結果を開く</label>
                 <label class="switch">
                   <input type="checkbox" id="open-search-in-new-tab" checked>
                   <span class="slider round"></span>
@@ -393,10 +393,10 @@
             </div>
           </div>
           <div id="floating-ball-settings" class="settings-tab-content">
-             <h3 class="settings-modal-subtitle" data-i18n="floatingBallSettingsTitle">悬浮球设置</h3>
-             <p data-i18n="floatingBallDescription">开启悬浮球后会在页面右上角显示一个可点击的悬浮图标，用于快速访问搜索引擎和书签。</p>
+             <h3 class="settings-modal-subtitle" data-i18n="floatingBallSettingsTitle">フローティングボール設定</h3>
+             <p data-i18n="floatingBallDescription">フローティングボールを有効にすると、ページ右上にクリック可能なフローティングアイコンが表示され、検索エンジンやブックマークへ素早くアクセスできます。</p>
              <div class="setting-option">
-               <label for="enable-floating-ball" class="switch-label" data-i18n="enableFloatingBall">启悬浮球</label>
+               <label for="enable-floating-ball" class="switch-label" data-i18n="enableFloatingBall">フローティングボールを有効化</label>
                <label class="switch">
                  <input type="checkbox" id="enable-floating-ball">
                  <span class="slider round"></span>
@@ -405,39 +405,39 @@
            </div>
           <div id="quick-links-settings" class="settings-tab-content">
             <h3 class="settings-modal-subtitle" data-i18n="quickLinksSettings">Quick Links Settings</h3>
-            <p data-i18n="quickLinksDescription">开启快捷链接后，将在搜索框下方显示您最常访问的网站，方便快速访问。访问新的网站时会自动更新快捷链接列表。</p>
+            <p data-i18n="quickLinksDescription">クイックリンクを有効にすると、検索ボックスの下によく訪問するサイトが表示され、素早くアクセスできます。新しいサイトを訪問するとクイックリンクリストが自動的に更新されます。</p>
             <div class="setting-option">
-              <label for="enable-quick-links" class="switch-label" data-i18n="enableQuickLinks">启用快捷链接</label>
+              <label for="enable-quick-links" class="switch-label" data-i18n="enableQuickLinks">クイックリンクを有効化</label>
               <label class="switch">
                 <input type="checkbox" id="enable-quick-links">
                 <span class="slider round"></span>
               </label>
             </div>
           </div>
-          <!-- 添加链接打开方式设置面板 -->
+          <!-- リンクの開き方設定パネルを追加 -->
           <div id="link-opening-settings" class="settings-tab-content">
-            <h3 class="settings-modal-subtitle" data-i18n="linkOpeningSettingsTitle">链接打开方式</h3>
-            <p data-i18n="linkOpeningDescription">设置在主页面中点击书签和快捷链接时的打开方式。</p>
+            <h3 class="settings-modal-subtitle" data-i18n="linkOpeningSettingsTitle">リンクの開き方</h3>
+            <p data-i18n="linkOpeningDescription">メインページでブックマークやクイックリンクをクリックしたときの開き方を設定します。</p>
             <div class="setting-option">
-              <label for="open-in-new-tab" class="switch-label" data-i18n="openInNewTab">在新标签页中打开</label>
+              <label for="open-in-new-tab" class="switch-label" data-i18n="openInNewTab">新しいタブで開く</label>
               <label class="switch">
                 <input type="checkbox" id="open-in-new-tab">
                 <span class="slider round"></span>
               </label>
             </div>
-            
-            <!-- 添加侧边栏模式下的链接打开方式选项 -->
-            <h4 class="settings-section-title" data-i18n="sidePanelLinkOpeningTitle">侧边栏模式</h4>
-            <p data-i18n="sidePanelLinkOpeningDescription">设置在侧边栏模式下点击书签时的打开方式。</p>
+
+            <!-- サイドバーモードでのリンクの開き方オプションを追加 -->
+            <h4 class="settings-section-title" data-i18n="sidePanelLinkOpeningTitle">サイドバーモード</h4>
+            <p data-i18n="sidePanelLinkOpeningDescription">サイドバーモードでブックマークをクリックしたときの開き方を設定します。</p>
             <div class="setting-option">
-              <label for="sidepanel-open-in-new-tab" class="switch-label" data-i18n="sidePanelOpenInNewTab">在新标签页中打开</label>
+              <label for="sidepanel-open-in-new-tab" class="switch-label" data-i18n="sidePanelOpenInNewTab">新しいタブで開く</label>
               <label class="switch">
                 <input type="checkbox" id="sidepanel-open-in-new-tab" checked>
                 <span class="slider round"></span>
               </label>
             </div>
             <div class="setting-option">
-              <label for="sidepanel-open-in-sidepanel" class="switch-label" data-i18n="sidePanelOpenInSidepanel">在侧边栏内打开</label>
+              <label for="sidepanel-open-in-sidepanel" class="switch-label" data-i18n="sidePanelOpenInSidepanel">サイドバー内で開く</label>
               <label class="switch">
                 <input type="checkbox" id="sidepanel-open-in-sidepanel">
                 <span class="slider round"></span>
@@ -445,21 +445,21 @@
             </div>
           </div>
            <div id="bookmark-management-settings" class="settings-tab-content">
-             <h3 class="settings-modal-subtitle" data-i18n="bookmarkCleanupSettingsTitle">书签清理与统计</h3>
-             <p data-i18n="bookmarkCleanupSettingsDescription">清理重复和失效的书签，查看书签使用统计数据，帮助您更好地管理书签。</p>
-             
+             <h3 class="settings-modal-subtitle" data-i18n="bookmarkCleanupSettingsTitle">ブックマークの整理と統計</h3>
+             <p data-i18n="bookmarkCleanupSettingsDescription">重複・無効なブックマークを整理し、ブックマークの利用統計を確認して、より効果的に管理できます。</p>
+
              <div class="bookmark-cleanup-actions">
                <button id="open-bookmark-cleanup" class="primary-button">
                  <span class="material-icons">cleaning_services</span>
-                 <span data-i18n="openBookmarkCleanup">打开书签清理工具</span>
+                 <span data-i18n="openBookmarkCleanup">ブックマーク整理ツールを開く</span>
                </button>
              </div>
            </div>
            <div id="wheel-switching-settings" class="settings-tab-content">
-             <h3 class="settings-modal-subtitle" data-i18n="wheelSwitchingSettingsTitle">滚轮切换</h3>
-             <p data-i18n="wheelSwitchingDescription">设置滚轮切换功能</p>
+             <h3 class="settings-modal-subtitle" data-i18n="wheelSwitchingSettingsTitle">スクロール切り替え</h3>
+             <p data-i18n="wheelSwitchingDescription">スクロール切り替え機能を設定します</p>
              <div class="setting-option">
-               <label for="enable-wheel-switching" class="switch-label" data-i18n="enableWheelSwitching">启用滚轮切换</label>
+               <label for="enable-wheel-switching" class="switch-label" data-i18n="enableWheelSwitching">スクロール切り替えを有効化</label>
                <label class="switch">
                  <input type="checkbox" id="enable-wheel-switching">
                  <span class="slider round"></span>
@@ -467,15 +467,15 @@
              </div>
            </div>
            <div id="shortcuts-settings" class="settings-tab-content">
-             <h3 class="settings-modal-subtitle" data-i18n="shortcutsSettingsTitle">快捷键设置</h3>
-             <p data-i18n="shortcutsSettingsDescription" class="settings-description">自定义快捷键设置</p>
-             
+             <h3 class="settings-modal-subtitle" data-i18n="shortcutsSettingsTitle">ショートカットキー設定</h3>
+             <p data-i18n="shortcutsSettingsDescription" class="settings-description">ショートカットキーをカスタマイズします</p>
+
              <div class="shortcuts-settings-container">
                <div class="shortcut-item" id="configure-shortcuts">
                  <div class="shortcut-info">
-                   <span class="shortcut-name" data-i18n="sidebarShortcutName">侧边栏快捷键</span>
+                   <span class="shortcut-name" data-i18n="sidebarShortcutName">サイドバーショートカットキー</span>
                    <div class="shortcut-value">
-                     <span class="shortcut-value-label" data-i18n="shortcutValue">默认</span>
+                     <span class="shortcut-value-label" data-i18n="shortcutValue">デフォルト</span>
                      <span class="shortcut-value-text">Alt/Command + B</span>
                    </div>
                  </div>
@@ -484,41 +484,41 @@
              </div>
            </div>
            <div id="donate-settings" class="settings-tab-content">
-             <h3 class="settings-modal-subtitle" data-i18n="donateTitle">支持 TabMark 开发</h3>
-             <p class="donate-description" data-i18n="donateDescription">如果您觉得 TabMark 有用，请考虑支持它的持续开发。您的贡献将帮助我们改进扩展并添加新功能。</p>
-             
+             <h3 class="settings-modal-subtitle" data-i18n="donateTitle">TabMark の開発をサポート</h3>
+             <p class="donate-description" data-i18n="donateDescription">TabMark が役に立つと感じていただけたなら、継続的な開発へのサポートをご検討ください。ご支援は拡張機能の改善と新機能の追加に役立てられます。</p>
+
              <div class="donate-options">
-               <!-- 微信赞赏码 -->
+               <!-- WeChat投げ銭コード -->
                <div class="donate-option">
-                 <h4 class="donate-option-title" data-i18n="wechatDonateTitle">微信支付</h4>
+                 <h4 class="donate-option-title" data-i18n="wechatDonateTitle">WeChat Pay</h4>
                  <div class="donate-qrcode-container">
                    <img src="../images/wechat-donate.png" alt="WeChat Donate QR Code" class="donate-qrcode">
-                   <p class="donate-qrcode-text" data-i18n="scanQRCodeToDonate">扫描二维码赞赏</p>
+                   <p class="donate-qrcode-text" data-i18n="scanQRCodeToDonate">QRコードをスキャンして支援</p>
                  </div>
                </div>
              </div>
-             
-             <!-- 赞赏列表链接 - 独立区域 -->
+
+             <!-- 支援リストリンク - 独立エリア -->
              <div class="donate-list-container">
                <a href="https://cooing-loganberry-b74.notion.site/Tabmark-1af1ee1c3b3a80d7b268fda1c74f0404" target="_blank" class="donate-list-button">
-                 <span data-i18n="donateListLink">查看赞赏列表</span>
+                 <span data-i18n="donateListLink">支援者リストを見る</span>
                </a>
              </div>
-             
-             <p class="donate-thank-you" data-i18n="thankYouForSupport">感谢您的支持！</p>
+
+             <p class="donate-thank-you" data-i18n="thankYouForSupport">ご支援ありがとうございます！</p>
            </div>
            <div id="about-settings" class="settings-tab-content">
-             <h3 class="settings-modal-subtitle" data-i18n="aboutTitle">关于 TabMark</h3>
+             <h3 class="settings-modal-subtitle" data-i18n="aboutTitle">TabMark について</h3>
              <div class="about-content">
                <img src="../images/logo.svg" alt="TabMark Logo" class="about-logo">
                <p class="about-version"></p>
                <p class="about-description" data-i18n="aboutDescription">
-                 TabMark 是一个简洁、高效的书签管理扩展，帮助您更好地组织和访问您的网络收藏。
+                 TabMark はシンプルで効率的なブックマーク管理拡張機能です。お気に入りのウェブサイトをより良く整理・アクセスできるよう支援します。
                </p>
                <div class="about-links">
                  <a href="https://github.com/Alanrk/TabMark-Bookmark-New-Tab" target="_blank" class="about-link">
                    <span class="material-icons">code</span>
-                   <span data-i18n="sourceCode">源代码</span>
+                   <span data-i18n="sourceCode">ソースコード</span>
                  </a>
                   <a href="https://x.com/thesowhale" class="about-link" target="_blank">
                     <img src="../images/twitter-logo.png" alt="Twitter" class="twitter-icon">
@@ -526,11 +526,11 @@
                   </a>
                   <a href="mailto:hello@ainewtab.app" class="about-link" target="_blank">
                     <span class="material-icons">feedback</span>
-                    <span data-i18n="feedback">邮箱</span>
+                    <span data-i18n="feedback">メール</span>
                   </a>
                   <a href="https://cooing-loganberry-b74.notion.site/Tabmark-59054bd6e444458986d1fc61a383e095" class="about-link" target="_blank">
                     <span class="material-icons">feedback</span>
-                    <span data-i18n="feedbacks">反馈建议</span>
+                    <span data-i18n="feedbacks">フィードバック</span>
                   </a>
                   <p class="official-website">
                     <a href="https://www.ainewtab.app" target="_blank">
@@ -546,53 +546,53 @@
     </div>
   </div>
 
-  <!-- 添加遮罩层 -->
+  <!-- オーバーレイレイヤーを追加 -->
   <div id="settings-overlay" class="settings-overlay"></div>
   <button id="toggle-sidebar" class="bg-gray-300 p-1 rounded-r-md">
     &gt;
   </button>
   <div id="confirm-dialog" class="modal">
     <div class="modal-content">
-      <h2 id="confirm-dialog-title" data-i18n="confirmDeleteTitle">确认删除</h2>
+      <h2 id="confirm-dialog-title" data-i18n="confirmDeleteTitle">削除の確認</h2>
       <p id="confirm-dialog-message"></p>
-      <p id="confirm-delete-quick-link-message"></p> <!-- 新增的元素 -->
+      <p id="confirm-delete-quick-link-message"></p> <!-- 新しく追加された要素 -->
       <div class="buttons">
-        <button id="cancel-delete-button" class="cancel-button" data-i18n="cancelButton">取消</button>
-        <button id="confirm-delete-button" class="delete-button" data-i18n="confirmDeleteButton">删除</button>
+        <button id="cancel-delete-button" class="cancel-button" data-i18n="cancelButton">キャンセル</button>
+        <button id="confirm-delete-button" class="delete-button" data-i18n="confirmDeleteButton">削除</button>
       </div>
     </div>
   </div>
   <div id="toast" class="toast" style="display: none;"></div>
-  <!-- 在合适的位置添加检查缓存按钮 -->
+  <!-- 適切な場所にキャッシュ確認ボタンを追加 -->
   <div id="search-engines-dialog" class="modal">
     <div class="modal-content">
       <span class="close-button settings-modal-close">&times;</span>
       <h2 data-i18n="searchEnginesTitle" class="search-engines-title">__MSG_searchEnginesTitle__</h2>
       <div class="search-engines-container">
-        <!-- AI 搜索引擎 -->
+        <!-- AI 検索エンジン -->
         <div class="search-engine-category">
           <h3 class="category-title" data-i18n="aiSearchEnginesTitle">__MSG_aiSearchEnginesTitle__</h3>
           <div class="search-engine-grid" id="ai-search-engines"></div>
         </div>
-        
-        <!-- 搜索引擎 -->
+
+        <!-- 検索エンジン -->
         <div class="search-engine-category">
           <h3 class="category-title" data-i18n="generalSearchEnginesTitle">__MSG_generalSearchEnginesTitle__</h3>
           <div class="search-engine-grid" id="search-engines"></div>
         </div>
-        
-        <!-- 社交媒体 -->
+
+        <!-- ソーシャルメディア -->
         <div class="search-engine-category">
           <h3 class="category-title" data-i18n="socialSearchEnginesTitle">__MSG_socialSearchEnginesTitle__</h3>
           <div class="search-engine-grid" id="social-media-engines"></div>
         </div>
 
-        <!-- 自定义搜索引擎 -->
+        <!-- カスタム検索エンジン -->
         <div class="search-engine-category">
           <h3 class="category-title" data-i18n="customSearchEnginesTitle">__MSG_customSearchEnginesTitle__</h3>
           <div class="custom-engine-container">
             <div class="custom-engine-grid" id="custom-engines"></div>
-            
+
             <div class="custom-engine-form">
               <div class="input-container">
                 <input type="text" id="custom-engine-name" data-i18n-placeholder="searchEngineNamePlaceholder" class="custom-input">
@@ -610,9 +610,9 @@
       </div>
     </div>
   </div>
-  <!-- 添加全局滚动条 -->
+  <!-- グローバルスクロールバーを追加 -->
   <div class="global-range-slider">
-    <h4 class="settings-section-title" style="display: none;">书签宽度设置</h4>
+    <h4 class="settings-section-title" style="display: none;">ブックマーク幅設定</h4>
     <div id="floating-width-settings-global">
       <div class="slider-container" style="display: flex; align-items: center; gap: 10px;">
         <input type="range" id="global-width-slider" min="100" max="300" step="10" style="flex: 1;">
@@ -621,7 +621,7 @@
         </div>
       </div>
       <div class="preview-text" style="margin-top: 16px;">
-        <span data-i18n="previewText">每行书签按钮数量：</span>
+        <span data-i18n="previewText">1行あたりのブックマークボタン数：</span>
         <span id="global-width-preview-count"></span>
       </div>
     </div>

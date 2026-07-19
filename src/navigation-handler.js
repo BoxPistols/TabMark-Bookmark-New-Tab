@@ -1,45 +1,45 @@
-// 导航处理脚本 - 用于处理iframe中的导航栏
+// ナビゲーション処理スクリプト - iframeのナビゲーションバーを処理するため
 
-// 保存当前URL，用于检测导航变化
+// 現在のURLを保存し、ナビゲーション変化を検出するため
 let currentUrl = window.location.href;
 
-// 当文档加载完成时检测是否是侧边栏iframe
+// ドキュメント読み込み完了時にサイドバーiframeかどうかを検出
 document.addEventListener('DOMContentLoaded', function() {
-  // 检查URL参数是否包含侧边栏标记
+  // URLパラメータにサイドバーフラグが含まれているか確認
   const urlParams = new URLSearchParams(window.location.search);
-  const isSidePanel = urlParams.get('is_sidepanel') === 'true' || 
+  const isSidePanel = urlParams.get('is_sidepanel') === 'true' ||
                       urlParams.get('sidepanel_view') === 'true';
-  
+
   console.log('[Navigation Handler] Page loaded, is side panel:', isSidePanel);
-  
-  // 检查是否在iframe中
+
+  // iframeの中にいるか確認
   const isInIframe = window !== window.top;
-  
-  // 如果是在侧边栏iframe中
+
+  // サイドバーiframeの中にいる場合
   if (isSidePanel && isInIframe) {
     console.log('[Navigation Handler] This page is loaded in a side panel iframe');
-    
-    // 获取存储的导航数据
+
+    // 保存されたナビゲーションデータを取得
     chrome.storage.local.get('sidePanelNavData', function(data) {
       if (data && data.sidePanelNavData) {
         const { history, currentIndex } = data.sidePanelNavData;
         injectNavBarInIframe(history, currentIndex, window.location.href);
       } else {
-        // 如果没有找到数据，使用默认值
+        // データが見つからない場合はデフォルト値を使用
         injectNavBarInIframe([], 0, window.location.href);
       }
     });
-    
-    // 添加键盘快捷键监听
+
+    // キーボードショートカットのリスナーを追加
     document.addEventListener('keydown', function(e) {
-      // Alt+Home 或 Alt+H 键回到主页
+      // Alt+Home または Alt+H キーでホームに戻る
       if ((e.altKey && e.key === 'Home') || (e.altKey && e.key === 'h')) {
         e.preventDefault();
         console.log('[Navigation Handler] Keyboard shortcut for home detected');
-        
-        // 直接调用Chrome API返回主页
+
+        // Chrome APIを直接呼び出してホームに戻る
         try {
-          chrome.runtime.sendMessage({ 
+          chrome.runtime.sendMessage({
             action: 'navigateHome',
             source: 'keyboard-shortcut',
             timestamp: Date.now()
@@ -48,66 +48,66 @@ document.addEventListener('DOMContentLoaded', function() {
           console.error('[Navigation Handler] Failed to trigger home navigation via keyboard:', err);
         }
       }
-      // Alt+Left箭头 - 后退
+      // Alt+左矢印 - 戻る
       if (e.altKey && e.key === 'ArrowLeft') {
         window.parent.postMessage({ action: 'navigateBack' }, '*');
       }
-      // Alt+Right箭头 - 前进
+      // Alt+右矢印 - 進む
       else if (e.altKey && e.key === 'ArrowRight') {
         window.parent.postMessage({ action: 'navigateForward' }, '*');
       }
     });
-    
-    // 监听页面内的链接点击
+
+    // ページ内のリンククリックを監視
     document.addEventListener('click', function(e) {
-      // 查找是否点击的是链接
+      // クリックされたのがリンクかどうかを検索
       let linkElement = e.target;
       while (linkElement && linkElement.tagName !== 'A') {
         linkElement = linkElement.parentElement;
       }
-      
-      // 如果点击的是链接
+
+      // クリックされたのがリンクの場合
       if (linkElement && linkElement.tagName === 'A') {
         const href = linkElement.getAttribute('href');
         if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
-          // 记录点击链接的事件，用于后续通知父窗口更新历史记录
+          // リンククリックのイベントを記録し、後で親ウィンドウに履歴更新を通知するため
           console.log('[Navigation Handler] Link clicked:', href);
-          
-          // 对于相对路径，转换为绝对路径
+
+          // 相対パスの場合、絶対パスに変換
           const absoluteUrl = new URL(href, window.location.href).href;
-          
-          // 如果是新窗口或新标签页打开，仍然让浏览器处理
+
+          // 新しいウィンドウまたは新しいタブで開く場合は、引き続きブラウザに処理させる
           if (linkElement.target === '_blank' || e.ctrlKey || e.metaKey) {
             return;
           }
-          
-          // 否则拦截点击，通知父窗口进行导航
+
+          // そうでない場合はクリックをインターセプトし、親ウィンドウにナビゲーションを通知
           e.preventDefault();
-          
-          // 添加sidepanel_view参数
+
+          // sidepanel_viewパラメータを追加
           const urlObj = new URL(absoluteUrl);
           urlObj.searchParams.set('sidepanel_view', 'true');
           const urlWithParam = urlObj.toString();
-          
-          // 通知父窗口更新历史记录并导航
+
+          // 親ウィンドウに履歴の更新とナビゲーションを通知
           window.parent.postMessage({
             action: 'navigateToUrl',
             url: urlWithParam
           }, '*');
-          
-          // 直接在当前窗口导航
+
+          // 現在のウィンドウで直接ナビゲート
           window.location.href = urlWithParam;
         }
       }
     });
-    
-    // 监听URL变化 (SPA应用和pushState变化)
+
+    // URL変化を監視 (SPAアプリとpushState変化)
     let lastUrl = window.location.href;
-    // 创建监听器检查URL变化
+    // URLの変化を確認するリスナーを作成
     const urlChangeChecker = setInterval(() => {
       if (lastUrl !== window.location.href) {
         console.log('[Navigation Handler] URL changed from:', lastUrl, 'to:', window.location.href);
-        // 通知父窗口更新历史记录
+        // 親ウィンドウに履歴の更新を通知
         window.parent.postMessage({
           action: 'updateHistory',
           url: window.location.href
@@ -115,8 +115,8 @@ document.addEventListener('DOMContentLoaded', function() {
         lastUrl = window.location.href;
       }
     }, 500);
-    
-    // 页面卸载时清除检查器
+
+    // ページアンロード時にチェッカーをクリア
     window.addEventListener('unload', () => {
       clearInterval(urlChangeChecker);
     });
@@ -125,40 +125,40 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 
-// 监听postMessage消息
+// postMessageメッセージを監視
 window.addEventListener('message', function(event) {
   console.log('[Navigation Handler] Received message:', event.data);
-  
+
   if (!event.data || typeof event.data !== 'object') return;
-  
+
   const { action } = event.data;
-  
-  // 如果是导航操作，转发到父窗口
+
+  // ナビゲーション操作の場合、親ウィンドウに転送
   if (action === 'navigateHome' || action === 'navigateBack' || action === 'navigateForward') {
     if (window !== window.top) {
-      // 在iframe中，发送消息到父窗口
+      // iframeの中で、親ウィンドウにメッセージを送信
       window.parent.postMessage(event.data, '*');
     }
   } else if (action === 'injectNavBarInIframe') {
-    // 接收来自sidepanel-manager.js的消息，在iframe中注入导航栏
+    // sidepanel-manager.jsからのメッセージを受信し、iframeにナビゲーションバーを注入
     const { history, currentIndex, url } = event.data;
     injectNavBarInIframe(history, currentIndex, url);
   }
 });
 
-// 在iframe中注入导航栏
+// iframeにナビゲーションバーを注入
 function injectNavBarInIframe(history, currentIndex, url) {
   console.log('[Navigation Handler] Injecting navigation bar in iframe');
-  
-  // 检查是否已经存在导航栏
-  if (document.querySelector('.iframe-sidepanel-nav-bar') || 
-      document.querySelector('.sidepanel-nav-bar') || 
+
+  // ナビゲーションバーがすでに存在するか確認
+  if (document.querySelector('.iframe-sidepanel-nav-bar') ||
+      document.querySelector('.sidepanel-nav-bar') ||
       document.querySelector('.simple-nav-bar')) {
     console.log('[Navigation Handler] Navigation bar already exists');
     return;
   }
-  
-  // 创建样式
+
+  // スタイルを作成
   const style = document.createElement('style');
   style.textContent = `
     .iframe-sidepanel-nav-bar {
@@ -176,7 +176,7 @@ function injectNavBarInIframe(history, currentIndex, url) {
       font-family: Arial, sans-serif;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
-    
+
     .iframe-sidepanel-nav-bar button {
       background: none;
       border: none;
@@ -189,21 +189,21 @@ function injectNavBarInIframe(history, currentIndex, url) {
       justify-content: center;
       color: #555;
     }
-    
+
     .iframe-sidepanel-nav-bar button span {
       font-size: 14px;
       margin-left: 4px;
     }
-    
+
     .iframe-sidepanel-nav-bar button:hover {
       background-color: #e9ecef;
     }
-    
+
     .iframe-sidepanel-nav-bar button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
-    
+
     .iframe-sidepanel-nav-bar .url-display {
       flex-grow: 1;
       margin: 0 10px;
@@ -213,79 +213,79 @@ function injectNavBarInIframe(history, currentIndex, url) {
       font-size: 12px;
       color: #666;
     }
-    
+
     body {
       margin-top: 40px !important;
       padding-top: 10px;
     }
-    
+
     @media (prefers-color-scheme: dark) {
       .iframe-sidepanel-nav-bar {
         background-color: #292a2d;
         border-bottom-color: #3c4043;
         color: #e8eaed;
       }
-      
+
       .iframe-sidepanel-nav-bar button {
         color: #e8eaed;
       }
-      
+
       .iframe-sidepanel-nav-bar button:hover {
         background-color: #3c4043;
       }
-      
+
       .iframe-sidepanel-nav-bar .url-display {
         color: #e8eaed;
       }
     }
   `;
-  
-  // 创建导航栏
+
+  // ナビゲーションバーを作成
   const navBar = document.createElement('div');
   navBar.className = 'iframe-sidepanel-nav-bar';
-  
-  // 添加返回主页按钮
+
+  // ホームに戻るボタンを追加
   const homeButton = document.createElement('button');
-  homeButton.id = 'iframe-home-button'; // 添加ID便于选择
-  homeButton.title = '返回书签列表'; // 添加title属性用于选择器匹配
-  homeButton.innerHTML = '<span>返回书签列表</span>';
-  
-  // 直接使用Chrome API实现导航回主页
+  homeButton.id = 'iframe-home-button'; // セレクターで選択しやすいようIDを追加
+  homeButton.title = 'ブックマーク一覧に戻る'; // セレクターマッチング用のtitle属性を追加
+  homeButton.innerHTML = '<span>ブックマーク一覧に戻る</span>';
+
+  // Chrome APIを使って直接ホームへのナビゲーションを実装
   const navigateToHome = () => {
     console.log('[Navigation Handler] Executing direct home navigation');
-    
-    // 尝试多种方法返回主页
+
+    // 複数の方法でホームに戻ることを試みる
     let succeeded = false;
-    
-    // 1. 尝试直接设置URL
+
+    // 1. 直接URLを設定することを試みる
     try {
       console.log('[Navigation Handler] Attempting direct URL navigation');
-      // 获取扩展根URL
+      // 拡張機能のルートURLを取得
       const extensionUrl = chrome.runtime.getURL('src/sidepanel.html');
-      
-      // 由于iframe中可能受到限制，通知父窗口执行导航
-      window.parent.postMessage({ 
+
+      // iframeでは制限を受ける可能性があるため、親ウィンドウにナビゲーションを実行させる
+      window.parent.postMessage({
         action: 'directNavigate',
-        url: extensionUrl 
+        url: extensionUrl
       }, '*');
-      
-      // 也尝试自己导航（可能会被阻止）
+
+      // 自分自身でもナビゲーションを試みる（ブロックされる可能性あり）
       try {
         window.top.location.href = extensionUrl;
         succeeded = true;
       } catch (e) {
         console.log('[Navigation Handler] Could not navigate top window, continuing with other methods');
       }
-      
+
       return true;
     } catch (e) {
       console.error('[Navigation Handler] Direct URL navigation failed:', e);
     }
-    
-    // 2. 优先使用Chrome API
+
+    // 2. Chrome APIを優先して使用
     if (!succeeded && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
       try {
-        chrome.runtime.sendMessage({ 
+        chrome.runtime.sendMessage({
           action: 'navigateHome',
           source: 'iframe-direct',
           timestamp: Date.now()
@@ -297,14 +297,14 @@ function injectNavBarInIframe(history, currentIndex, url) {
         console.error('[Navigation Handler] Chrome API navigation failed:', e);
       }
     }
-    
-    // 3. 备用方法：通过父窗口通信
+
+    // 3. 代替方法：親ウィンドウ経由で通信
     if (!succeeded) {
       try {
-        window.parent.postMessage({ 
+        window.parent.postMessage({
           action: 'navigateHome',
           source: 'iframe-backup',
-          timestamp: Date.now() 
+          timestamp: Date.now()
         }, '*');
         console.log('[Navigation Handler] Sent home navigation message to parent');
         return true;
@@ -314,83 +314,83 @@ function injectNavBarInIframe(history, currentIndex, url) {
       }
     }
   };
-  
-  // 添加点击和其他事件
+
+  // クリックやその他のイベントを追加
   homeButton.addEventListener('click', (e) => {
     e.preventDefault();
     console.log('[Navigation Handler] Home button clicked in iframe');
     navigateToHome();
   });
-  
-  // 添加双击事件作为备份
+
+  // バックアップとしてダブルクリックイベントを追加
   homeButton.addEventListener('dblclick', (e) => {
     e.preventDefault();
     console.log('[Navigation Handler] Home button double-clicked in iframe');
     navigateToHome();
   });
-  
-  // 添加前进后退按钮
+
+  // 進む・戻るボタンを追加
   const backButton = document.createElement('button');
-  backButton.innerHTML = '<span>后退</span>';
+  backButton.innerHTML = '<span>戻る</span>';
   backButton.disabled = !history || currentIndex <= 0;
   backButton.addEventListener('click', () => {
-    // 向父窗口发送消息，请求后退
+    // 親ウィンドウにメッセージを送信し、戻るを要求
     window.parent.postMessage({ action: 'navigateBack' }, '*');
   });
-  
+
   const forwardButton = document.createElement('button');
-  forwardButton.innerHTML = '<span>前进</span>';
+  forwardButton.innerHTML = '<span>進む</span>';
   forwardButton.disabled = !history || currentIndex >= history.length - 1;
   forwardButton.addEventListener('click', () => {
-    // 向父窗口发送消息，请求前进
+    // 親ウィンドウにメッセージを送信し、進むを要求
     window.parent.postMessage({ action: 'navigateForward' }, '*');
   });
-  
-  // 添加刷新按钮
+
+  // 更新ボタンを追加
   const refreshButton = document.createElement('button');
-  refreshButton.innerHTML = '<span>刷新</span>';
+  refreshButton.innerHTML = '<span>更新</span>';
   refreshButton.addEventListener('click', () => {
     window.location.reload();
   });
-  
-  // 添加在新标签页中打开按钮
+
+  // 新しいタブで開くボタンを追加
   const openInTabButton = document.createElement('button');
-  openInTabButton.innerHTML = '<span>新标签页</span>';
+  openInTabButton.innerHTML = '<span>新しいタブ</span>';
   openInTabButton.addEventListener('click', () => {
-    // 向父窗口发送消息，请求在新标签页中打开
+    // 親ウィンドウにメッセージを送信し、新しいタブで開くことを要求
     window.parent.postMessage({ action: 'openInNewTab' }, '*');
   });
-  
-  // 添加URL显示
+
+  // URL表示を追加
   const urlDisplay = document.createElement('div');
   urlDisplay.className = 'url-display';
-  urlDisplay.textContent = url || window.location.href.split('?')[0]; // 移除URL参数
-  
-  // 将元素添加到导航栏
+  urlDisplay.textContent = url || window.location.href.split('?')[0]; // URLパラメータを除去
+
+  // 要素をナビゲーションバーに追加
   navBar.appendChild(homeButton);
   navBar.appendChild(backButton);
   navBar.appendChild(forwardButton);
   navBar.appendChild(refreshButton);
   navBar.appendChild(openInTabButton);
   navBar.appendChild(urlDisplay);
-  
-  // 将样式和导航栏添加到文档
+
+  // スタイルとナビゲーションバーをドキュメントに追加
   document.head.appendChild(style);
   document.body.insertBefore(navBar, document.body.firstChild);
-  
+
   console.log('[Navigation Handler] Navigation bar injected successfully');
-  
-  // 添加导航按钮事件监听
-  const iframeHomeButton = document.querySelector('.iframe-sidepanel-nav-bar button[title="返回书签列表"]');
-  const iframeBackButton = document.querySelector('.iframe-sidepanel-nav-bar button[title="返回上一页"]');
-  const iframeForwardButton = document.querySelector('.iframe-sidepanel-nav-bar button[title="前进到下一页"]');
-  
+
+  // ナビゲーションボタンのイベントリスナーを追加
+  const iframeHomeButton = document.querySelector('.iframe-sidepanel-nav-bar button[title="ブックマーク一覧に戻る"]');
+  const iframeBackButton = document.querySelector('.iframe-sidepanel-nav-bar button[title="前のページに戻る"]');
+  const iframeForwardButton = document.querySelector('.iframe-sidepanel-nav-bar button[title="次のページに進む"]');
+
   if (iframeHomeButton) {
     iframeHomeButton.addEventListener('click', () => {
       console.log('[Navigation Handler] Home button clicked in iframe');
-      // 发送消息到父窗口
+      // 親ウィンドウにメッセージを送信
       window.parent.postMessage({ action: 'navigateHome' }, '*');
-      // 同时尝试通过chrome API发送
+      // chrome APIでも送信を試みる
       try {
         chrome.runtime.sendMessage({ action: 'navigateHome' });
       } catch (e) {
@@ -398,7 +398,7 @@ function injectNavBarInIframe(history, currentIndex, url) {
       }
     });
   }
-  
+
   if (iframeBackButton) {
     iframeBackButton.addEventListener('click', () => {
       console.log('[Navigation Handler] Back button clicked in iframe');
@@ -410,7 +410,7 @@ function injectNavBarInIframe(history, currentIndex, url) {
       }
     });
   }
-  
+
   if (iframeForwardButton) {
     iframeForwardButton.addEventListener('click', () => {
       console.log('[Navigation Handler] Forward button clicked in iframe');
@@ -422,4 +422,4 @@ function injectNavBarInIframe(history, currentIndex, url) {
       }
     });
   }
-} 
+}

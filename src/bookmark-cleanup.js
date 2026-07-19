@@ -1,12 +1,12 @@
 import { featureTips } from './feature-tips.js';
 
-// 书签清理插件相关常量
+// ブックマーク整理プラグイン関連の定数
 const CLEANUP_EXTENSION = {
   ID: 'aeehapalakdoclgmfeondmephgiandef',
   STORE_URL: 'https://chromewebstore.google.com/detail/lazycat-bookmark-cleaner/aeehapalakdoclgmfeondmephgiandef'
 };
 
-// 检查插件是否已安装
+// プラグインがインストール済みかどうかを確認する
 function checkExtensionInstalled() {
   return new Promise((resolve, reject) => {
     chrome.management.get(CLEANUP_EXTENSION.ID, (extensionInfo) => {
@@ -19,7 +19,7 @@ function checkExtensionInstalled() {
   });
 }
 
-// 添加从设置中打开清理工具的处理函数
+// 設定から整理ツールを開くハンドラーを追加する
 function initBookmarkCleanupSettings() {
   const openCleanupButton = document.getElementById('open-bookmark-cleanup');
   if (openCleanupButton) {
@@ -37,9 +37,9 @@ function initBookmarkCleanupSettings() {
   }
 }
 
-// 初始化
+// 初期化
 document.addEventListener('DOMContentLoaded', () => {
   initBookmarkCleanupSettings();
 });
 
-export {}; 
+export {};

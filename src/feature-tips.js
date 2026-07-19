@@ -1,23 +1,23 @@
 import { ICONS } from './icons.js';
 
-// 新功能提示管理类
+// 新機能ヒント管理クラス
 class FeatureTips {
     constructor() {
-        this.fadeOutDuration = 300; // 淡出动画时长(毫秒)
-        this.tipQueue = []; // 提示队列，用于顺序显示提示
-        this.isShowingTip = false; // 是否正在显示提示
-        this.tipsInitialized = false; // 标记提示是否已初始化
-        this.isProcessing = false; // 防止重复处理
-        this.checkTimeout = null; // 用于防抖处理
-        this.hasCheckedSettingsTip = false; // 标记是否已检查过设置提示
-        this.domReady = false; // 标记DOM是否已准备好
-        this.pageLoaded = false; // 标记页面是否已完全加载
-        this.initStarted = false; // 标记初始化是否已开始
+        this.fadeOutDuration = 300; // フェードアウトアニメーションの時間（ミリ秒）
+        this.tipQueue = []; // ヒントキュー、順番にヒントを表示するために使用
+        this.isShowingTip = false; // ヒントを表示中かどうか
+        this.tipsInitialized = false; // ヒントが初期化済みかどうかのフラグ
+        this.isProcessing = false; // 重複処理を防ぐ
+        this.checkTimeout = null; // デバウンス処理に使用
+        this.hasCheckedSettingsTip = false; // 設定ヒントを確認済みかどうかのフラグ
+        this.domReady = false; // DOMの準備が完了しているかのフラグ
+        this.pageLoaded = false; // ページが完全に読み込まれたかのフラグ
+        this.initStarted = false; // 初期化が開始済みかどうかのフラグ
 
-        // 立即隐藏所有提示，防止闪烁
+        // すべてのヒントを即座に非表示にし、チラつきを防ぐ
         this.hideAllTipsImmediately();
 
-        // 等待DOM加载完成
+        // DOMの読み込み完了を待つ
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
                 this.domReady = true;
@@ -29,14 +29,14 @@ class FeatureTips {
             this.startInit();
         }
 
-        // 监听页面完全加载
+        // ページの完全な読み込みを監視
         window.addEventListener('load', () => {
             this.pageLoaded = true;
             this.startInit();
         });
     }
 
-    // 开始初始化流程
+    // 初期化フローを開始
     startInit() {
         if (this.initStarted || !this.domReady || !this.pageLoaded) {
             return;
@@ -45,9 +45,9 @@ class FeatureTips {
         this.init();
     }
 
-    // 立即隐藏所有提示
+    // すべてのヒントを即座に非表示にする
     hideAllTipsImmediately() {
-        // 使用 style 标签立即隐藏提示，避免 CSS 加载延迟导致的闪烁
+        // style タグを使ってヒントを即座に非表示にし、CSS読み込み遅延によるチラつきを防ぐ
         const style = document.createElement('style');
         style.textContent = `
             .settings-update-tip {
@@ -58,7 +58,7 @@ class FeatureTips {
         `;
         document.head.appendChild(style);
 
-        // 移除可能存在的旧样式
+        // 既存の古いスタイルを削除
         const oldStyle = document.getElementById('feature-tips-style');
         if (oldStyle) {
             oldStyle.remove();
@@ -66,73 +66,73 @@ class FeatureTips {
         style.id = 'feature-tips-style';
     }
 
-    // 重置提示样式
+    // ヒントのスタイルをリセット
     resetTipStyle(tipContainer) {
-        // 移除内联样式和之前添加的类
+        // インラインスタイルと以前追加したクラスを削除
         tipContainer.style.cssText = '';
         tipContainer.classList.remove('tip-fade-out');
-        
-        // 移除 !important 样式的影响
+
+        // !important スタイルの影響を解除
         const style = document.getElementById('feature-tips-style');
         if (style) {
             style.remove();
         }
 
-        // 设置初始样式
+        // 初期スタイルを設定
         tipContainer.style.display = 'block';
         tipContainer.style.opacity = '0';
         tipContainer.style.visibility = 'visible';
-        
-        // 强制重排以确保样式生效
+
+        // スタイルを確実に反映させるために強制リフローを行う
         void tipContainer.offsetHeight;
     }
 
-    // 初始化
+    // 初期化
     async init() {
         try {
-            // 获取当前版本号
+            // 現在のバージョン番号を取得
             this.currentVersion = await this.getExtensionVersion();
-            console.log('[FeatureTips] 当前版本:', this.currentVersion);
-            
-            // 检查版本更新
+            console.log('[FeatureTips] 現在のバージョン:', this.currentVersion);
+
+            // バージョン更新を確認
             await this.checkVersionUpdate();
-            
-            // 开始处理提示队列
+
+            // ヒントキューの処理を開始
             setTimeout(() => {
                 this.processNextTip();
             }, 1000);
         } catch (error) {
-            console.error('[FeatureTips] 初始化错误:', error);
+            console.error('[FeatureTips] 初期化エラー:', error);
         }
     }
 
-    // 获取扩展版本号
+    // 拡張機能のバージョン番号を取得
     async getExtensionVersion() {
         const manifest = chrome.runtime.getManifest();
         return manifest.version;
     }
 
-    // 检查版本更新
+    // バージョン更新を確認
     async checkVersionUpdate() {
         const lastVersion = localStorage.getItem('lastVersion');
-        console.log('[FeatureTips] 当前版本:', this.currentVersion, '上一版本:', lastVersion);
+        console.log('[FeatureTips] 現在のバージョン:', this.currentVersion, '前回のバージョン:', lastVersion);
 
         if (!lastVersion || this.isNewerVersion(this.currentVersion, lastVersion)) {
-            // 获取该版本的所有新功能提示
+            // このバージョンのすべての新機能ヒントを取得
             const features = await this.getVersionFeatures(lastVersion, this.currentVersion);
-            console.log('[FeatureTips] 新功能列表:', features);
+            console.log('[FeatureTips] 新機能リスト:', features);
 
-            // 将新功能提示添加到队列
+            // 新機能ヒントをキューに追加
             for (const feature of features) {
                 this.queueShowTips(feature);
             }
 
-            // 更新存储的版本号
+            // 保存されているバージョン番号を更新
             localStorage.setItem('lastVersion', this.currentVersion);
         }
     }
 
-    // 比较版本号
+    // バージョン番号を比較
     isNewerVersion(current, last) {
         if (!last) return true;
 
@@ -146,9 +146,9 @@ class FeatureTips {
         return false;
     }
 
-    // 获取版本之间的新功能
+    // バージョン間の新機能を取得
     getVersionFeatures(lastVersion, currentVersion) {
-        // 版本功能映射表
+        // バージョン機能マッピングテーブル
         const versionFeatures = {
             '1.238': ['bookmarkCleanup'],
             '1.239': ['sidebarFeatures'],
@@ -160,13 +160,13 @@ class FeatureTips {
 
         const features = [];
 
-        // 如果是新安装（lastVersion 为 null），只显示当前版本的功能
+        // 新規インストールの場合（lastVersion が null）、現在のバージョンの機能のみ表示
         if (!lastVersion) {
             const currentFeatures = versionFeatures[currentVersion];
             return currentFeatures ? currentFeatures : [];
         }
 
-        // 获取版本之间的所有新功能
+        // バージョン間のすべての新機能を取得
         for (const [version, featureList] of Object.entries(versionFeatures)) {
             if (this.isNewerVersion(version, lastVersion) &&
                 !this.isNewerVersion(version, currentVersion)) {
@@ -177,12 +177,12 @@ class FeatureTips {
         return features;
     }
 
-    // 将提示添加到队列
+    // ヒントをキューに追加
     queueShowTips(featureKey) {
         const storageKey = `hasShown${featureKey}Tips`;
         const hasShownTips = localStorage.getItem(storageKey);
 
-        console.log('[FeatureTips] 检查提示:', featureKey, '已显示:', hasShownTips);
+        console.log('[FeatureTips] ヒントを確認:', featureKey, '表示済み:', hasShownTips);
 
         if (!hasShownTips) {
             this.tipQueue.push({
@@ -192,19 +192,19 @@ class FeatureTips {
         }
     }
 
-    // 处理队列中的下一个提示
+    // キュー内の次のヒントを処理
     processNextTip() {
-        // 如果正在处理中或已经检查过所有提示，直接返回
+        // 処理中またはすべてのヒントを確認済みの場合は直ちに返す
         if (this.isProcessing || (this.hasCheckedSettingsTip)) {
             return;
         }
 
-        console.log('[FeatureTips] 处理下一个提示, 队列长度:', this.tipQueue.length, '是否正在显示:', this.isShowingTip);
-        
+        console.log('[FeatureTips] 次のヒントを処理, キュー長:', this.tipQueue.length, '表示中:', this.isShowingTip);
+
         if (this.isShowingTip || this.tipQueue.length === 0) {
-            // 如果没有新功能提示或已经显示完，检查是否需要显示设置提示
+            // 新機能ヒントがないか表示が完了した場合、設定ヒントの表示が必要か確認
             if (!this.isShowingTip && this.tipQueue.length === 0 && !this.hasCheckedSettingsTip) {
-                console.log('[FeatureTips] 新功能提示队列为空，检查设置提示');
+                console.log('[FeatureTips] 新機能ヒントキューが空のため、設定ヒントを確認');
                 this.isProcessing = true;
                 this.checkSettingsTip();
             }
@@ -214,20 +214,20 @@ class FeatureTips {
         this.isProcessing = true;
         const { featureKey, storageKey } = this.tipQueue.shift();
         this.isShowingTip = true;
-        
+
         requestAnimationFrame(() => {
             this.showTips(featureKey);
             localStorage.setItem(storageKey, 'true');
         });
     }
 
-    // 检查是否需要显示设置提示
+    // 設定ヒントの表示が必要か確認
     checkSettingsTip() {
         if (this.checkTimeout) {
             clearTimeout(this.checkTimeout);
         }
 
-        // 如果已经检查过设置提示，直接返回
+        // 設定ヒントを既に確認済みの場合は直ちに返す
         if (this.hasCheckedSettingsTip && localStorage.getItem('settingsUpdateTipShown') === 'true') {
             this.isProcessing = false;
             return;
@@ -237,7 +237,7 @@ class FeatureTips {
         this.checkTimeout = setTimeout(() => {
             const settingsTipShown = localStorage.getItem('settingsUpdateTipShown') === 'true';
             if (!settingsTipShown) {
-                console.log('[FeatureTips] 显示设置提示');
+                console.log('[FeatureTips] 設定ヒントを表示');
                 this.showSettingsUpdateTip();
             } else {
                 this.isProcessing = false;
@@ -245,14 +245,14 @@ class FeatureTips {
         }, 100);
     }
 
-    // 显示新功能提示
+    // 新機能ヒントを表示
     showTips(featureKey) {
-        console.log('[FeatureTips] 显示提示:', featureKey);
+        console.log('[FeatureTips] ヒントを表示:', featureKey);
 
         const tipsElement = document.createElement('div');
         tipsElement.className = 'feature-tips';
 
-        // 获取消息文本并将 \n 转换为 <br>
+        // メッセージテキストを取得し \n を <br> に変換
         const messageText = chrome.i18n.getMessage(featureKey + 'Feature').replace(/\n/g, '<br>');
 
         tipsElement.innerHTML = `
@@ -263,7 +263,7 @@ class FeatureTips {
             <div class="feature-tips-title">${chrome.i18n.getMessage('newFeatureTitle')}</div>
             <div class="feature-description">${messageText}</div>
           </div>
-          <button class="tip-close" aria-label="关闭提示">
+          <button class="tip-close" aria-label="ヒントを閉じる">
             ${ICONS.close}
           </button>
         </div>
@@ -272,70 +272,70 @@ class FeatureTips {
 
         document.body.appendChild(tipsElement);
 
-        // 添加关闭按钮事件监听
+        // 閉じるボタンのイベントリスナーを追加
         const closeButton = tipsElement.querySelector('.tip-close');
         closeButton.addEventListener('click', () => {
             this.closeTips(tipsElement);
         });
     }
 
-    // 关闭提示
+    // ヒントを閉じる
     closeTips(tipsElement) {
         tipsElement.style.opacity = '0';
         setTimeout(() => {
             tipsElement.remove();
             this.isShowingTip = false;
-            this.isProcessing = false; // 重置处理状态
-            // 处理队列中的下一个提示
+            this.isProcessing = false; // 処理状態をリセット
+            // キュー内の次のヒントを処理
             this.processNextTip();
         }, this.fadeOutDuration);
     }
 
-    // 初始化所有提示
+    // すべてのヒントを初期化
     initAllTips() {
-        // 防止重复初始化
+        // 重複初期化を防ぐ
         if (this.tipsInitialized) {
             return;
         }
         this.tipsInitialized = true;
-        
-        // 重置检查状态
+
+        // 確認状態をリセット
         this.hasCheckedSettingsTip = false;
-        
-        // 确保DOM已完全加载
+
+        // DOMが完全に読み込まれていることを確認
         if (!this.domReady || !this.pageLoaded) {
             return;
         }
 
-        // 预先隐藏所有提示
+        // すべてのヒントを事前に非表示にする
         this.hideAllTipsImmediately();
-        
-        // 开始检查提示
+
+        // ヒントの確認を開始
         this.startTipsCheck();
     }
 
-    // 显示设置更新提示
+    // 設定更新ヒントを表示
     showSettingsUpdateTip() {
         if (this.isShowingTip || !this.domReady || !this.pageLoaded) {
             return;
         }
-        
-        // 检查localStorage，如果已经显示过，直接返回
+
+        // localStorageを確認し、既に表示済みの場合は直ちに返す
         if (localStorage.getItem('settingsUpdateTipShown') === 'true') {
             this.isShowingTip = false;
             this.isProcessing = false;
             return;
         }
-        
+
         this.isShowingTip = true;
         const tipContainer = document.querySelector('.settings-update-tip');
         if (tipContainer) {
-            console.log('[FeatureTips] 显示设置更新提示');
-            
-            // 重置提示样式
+            console.log('[FeatureTips] 設定更新ヒントを表示');
+
+            // ヒントのスタイルをリセット
             this.resetTipStyle(tipContainer);
-            
-            // 使用 requestAnimationFrame 和 setTimeout 确保动画平滑
+
+            // requestAnimationFrame と setTimeout を使ってアニメーションを滑らかにする
             requestAnimationFrame(() => {
                 setTimeout(() => {
                     tipContainer.style.opacity = '1';
@@ -346,7 +346,7 @@ class FeatureTips {
             if (closeButton) {
                 const newCloseButton = closeButton.cloneNode(true);
                 closeButton.parentNode.replaceChild(newCloseButton, closeButton);
-                
+
                 newCloseButton.addEventListener('click', () => {
                     tipContainer.classList.add('tip-fade-out');
                     tipContainer.style.opacity = '0';
@@ -358,24 +358,24 @@ class FeatureTips {
                     }, 300);
                 });
             } else {
-                console.warn('[FeatureTips] 设置提示关闭按钮未找到');
+                console.warn('[FeatureTips] 設定ヒントの閉じるボタンが見つかりません');
                 this.isShowingTip = false;
                 this.isProcessing = false;
             }
         } else {
-            console.warn('[FeatureTips] 设置提示容器未找到');
+            console.warn('[FeatureTips] 設定ヒントのコンテナが見つかりません');
             this.isShowingTip = false;
             this.isProcessing = false;
         }
     }
 
-    // 开始检查提示
+    // ヒントの確認を開始
     startTipsCheck() {
         if (this.checkTimeout) {
             clearTimeout(this.checkTimeout);
         }
 
-        // 确保页面和DOM都已加载完成
+        // ページとDOMの両方が読み込み完了していることを確認
         if (!this.domReady || !this.pageLoaded) {
             return;
         }
@@ -388,5 +388,5 @@ class FeatureTips {
     }
 }
 
-// 导出单例实例
+// シングルトンインスタンスをエクスポート
 export const featureTips = new FeatureTips();

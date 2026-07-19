@@ -1,7 +1,7 @@
-// 导入所需的依赖
+// 必要な依存関係をインポート
 import { ICONS, getIconHtml } from './icons.js';
 
-// 预定义的所有可用搜索引擎列表
+// 事前定義されたすべての利用可能な検索エンジンのリスト
 const ALL_ENGINES = [
   { name: 'google', icon: '../images/google-logo.svg', label: 'googleLabel', url: 'https://www.google.com/search?q=', aliases: ['谷歌'] },
   { name: 'bing', icon: '../images/bing-logo.png', label: 'bingLabel', url: 'https://www.bing.com/search?q=' },
@@ -13,12 +13,12 @@ const ALL_ENGINES = [
   { name: 'metaso', icon: '../images/metaso-logo.png', label: 'metasoLabel', url: 'https://metaso.cn/?q=', aliases: ['Metaso'] },
   { name: 'perplexity', icon: '../images/perplexity-logo.svg', label: 'perplexityLabel', url: 'https://www.perplexity.ai/?q=', aliases: ['Perplexity'] },
   { name: 'semanticscholar', icon: '../images/semanticscholar-logo.png', label: 'semanticscholarLabel', url: 'https://www.semanticscholar.org/search?q=', aliases: ['Semantic Scholar'] },
-  { name: 'deepseek', icon: '../images/deepseek-logo.svg', label: 'deepseekLabel', url: 'https://chat.deepseek.com/?q=', aliases: ['DeepSeek'] },  
+  { name: 'deepseek', icon: '../images/deepseek-logo.svg', label: 'deepseekLabel', url: 'https://chat.deepseek.com/?q=', aliases: ['DeepSeek'] },
   { name: 'grok', icon: '../images/grok-logo.svg', label: 'grokLabel', url: 'https://grok.com/?q=', aliases: ['Grok'] },
   { name: 'yahoo', icon: '../images/yahoo-logo.svg', label: 'yahooLabel', url: 'https://search.yahoo.com/search?p=', aliases: ['雅虎'] },
   { name: 'duckduckgo', icon: '../images/duckduckgo-logo.svg', label: 'duckduckgoLabel', url: 'https://duckduckgo.com/?q=', aliases: ['DuckDuckGo'] },
   { name: 'yandex', icon: '../images/yandex-logo.svg', label: 'yandexLabel', url: 'https://yandex.com/search/?text=', aliases: ['Yandex'] },
-  { name: 'xiaohongshu', icon: '../images/xiaohongshu-logo.svg', label: 'xiaohongshuLabel', url: 'https://www.xiaohongshu.com/search_result?keyword=', aliases: ['小红书'] },
+  { name: 'xiaohongshu', icon: '../images/xiaohongshu-logo.svg', label: 'xiaohongshuLabel', url: 'https://www.xiaohongshu.com/search_result?keyword=', aliases: ['小红書'] },
   { name: 'jike', icon: '../images/jike-logo.svg', label: 'jikeLabel', url: 'https://web.okjike.com/search?keyword=', aliases: ['即刻'] },
   { name: 'zhihu', icon: '../images/zhihu-logo.svg', label: 'zhihuLabel', url: 'https://www.zhihu.com/search?q=', aliases: ['知乎'] },
   { name: 'douban', icon: '../images/douban-logo.svg', label: 'doubanLabel', url: 'https://www.douban.com/search?q=', aliases: ['豆瓣'] },
@@ -26,40 +26,40 @@ const ALL_ENGINES = [
   { name: 'github', icon: '../images/github-logo.svg', label: 'githubLabel', url: 'https://github.com/search?q=', aliases: ['GitHub'] }
 ];
 
-// 定义搜索引擎分类
+// 検索エンジンのカテゴリを定義
 const ENGINE_CATEGORIES = {
   AI: ['kimi', 'doubao', 'chatgpt', 'perplexity', 'claude', 'felo', 'metaso', 'semanticscholar', 'deepseek', 'grok'],
   SEARCH: ['google', 'bing', 'baidu', 'duckduckgo', 'yahoo', 'yandex'],
   SOCIAL: ['xiaohongshu', 'jike', 'zhihu', 'douban', 'bilibili', 'github']
 };
 
-// 存储管理相关函数
+// ストレージ管理関連の関数
 const SearchEngineManager = {
-  // 获取用户启用的搜索引擎列表
+  // ユーザーが有効化した検索エンジンのリストを取得
   getEnabledEngines() {
     const stored = localStorage.getItem('enabledSearchEngines');
     if (stored) {
       return JSON.parse(stored);
     }
-    // 默认启用前6个搜索引擎
+    // デフォルトで最初の8件の検索エンジンを有効化
     const defaultEngines = ALL_ENGINES.slice(0, 8);
     this.saveEnabledEngines(defaultEngines);
     return defaultEngines;
   },
 
-  // 保存启用的搜索引擎列表
+  // 有効化した検索エンジンのリストを保存
   saveEnabledEngines(engines) {
     localStorage.setItem('enabledSearchEngines', JSON.stringify(engines));
   },
 
-  // 获取所有可用的搜索引擎列表
+  // すべての利用可能な検索エンジンのリストを取得
   getAllEngines() {
-    // 合并预定义和自定义搜索引擎
+    // 事前定義とカスタム検索エンジンをマージ
     const customEngines = getCustomEngines();
     return [...ALL_ENGINES, ...customEngines];
   },
 
-  // 添加搜索引擎到启用列表
+  // 検索エンジンを有効化リストに追加
   addEngine(engineName) {
     const enabled = this.getEnabledEngines();
     const engine = this.getAllEngines().find(e => e.name === engineName);
@@ -71,7 +71,7 @@ const SearchEngineManager = {
     return false;
   },
 
-  // 从启用列表中移除搜索引擎
+  // 有効化リストから検索エンジンを削除
   removeEngine(engineName) {
     const enabled = this.getEnabledEngines();
     const filtered = enabled.filter(e => e.name !== engineName);
@@ -82,11 +82,11 @@ const SearchEngineManager = {
     return false;
   },
 
-  // 获取默认搜索引擎
+  // デフォルト検索エンジンを取得
   getDefaultEngine() {
     const defaultEngineName = localStorage.getItem('selectedSearchEngine');
     console.log('[Search] Getting default engine, stored name:', defaultEngineName);
-    
+
     if (defaultEngineName) {
       const allEngines = this.getAllEngines();
       const engine = allEngines.find(e => e.name === defaultEngineName);
@@ -96,14 +96,14 @@ const SearchEngineManager = {
       }
     }
     console.log('[Search] Using fallback engine (Google)');
-    return ALL_ENGINES[0]; // 默认返回 Google
+    return ALL_ENGINES[0]; // デフォルトで Google を返す
   },
 
-  // 设置默认搜索引擎
+  // デフォルト検索エンジンを設定
   setDefaultEngine(engineName) {
     const allEngines = this.getAllEngines();
     const engine = allEngines.find(e => e.name === engineName);
-    
+
     if (engine) {
       console.log('[Search] Setting default engine to:', engine);
       localStorage.setItem('selectedSearchEngine', engineName);
@@ -114,11 +114,11 @@ const SearchEngineManager = {
   }
 };
 
-// 创建搜索引擎选项
+// 検索エンジンオプションを作成
 function createSearchEngineOption(engine, isAddButton = false) {
   const option = document.createElement('div');
   option.className = 'search-engine-option';
-  
+
   if (isAddButton) {
     option.innerHTML = `
       <div class="search-engine-option-content add-engine">
@@ -127,10 +127,10 @@ function createSearchEngineOption(engine, isAddButton = false) {
       </div>
     `;
     option.addEventListener('click', () => {
-      showSearchEnginesDialog(); // 使用新的显示对话框函数
+      showSearchEnginesDialog(); // 新しいダイアログ表示関数を使用
     });
   } else {
-    // 创建常规搜索引擎选项
+    // 通常の検索エンジンオプションを作成
     option.innerHTML = `
       <div class="search-engine-option-content">
         <img src="${engine.icon}" alt="${getLocalizedMessage(engine.label)}" class="search-engine-option-icon">
@@ -143,33 +143,33 @@ function createSearchEngineOption(engine, isAddButton = false) {
   return option;
 }
 
-// 处理搜索引擎选择
+// 検索エンジン選択を処理
 function handleSearchEngineSelection(engine) {
   console.log('[Search] Selecting engine:', engine);
-  
-  // 关闭下拉菜单
+
+  // ドロップダウンメニューを閉じる
   const dropdownContainer = document.querySelector('.search-engine-dropdown');
   if (dropdownContainer) {
     dropdownContainer.style.display = 'none';
   }
 
-  // 使用 SearchEngineManager 设置默认搜索引擎
+  // SearchEngineManager を使用してデフォルト検索エンジンを設定
   if (SearchEngineManager.setDefaultEngine(engine.name)) {
     console.log('[Search] Default engine set to:', engine);
-    
-    // 更新搜索引擎图标
+
+    // 検索エンジンアイコンを更新
     updateSearchEngineIcon(engine);
 
-    // 更新标签栏状态
+    // タブバーの状態を更新
     updateTabsState(engine.name);
 
-    // 立即更新搜索表单中的默认搜索引擎
+    // 検索フォームのデフォルト検索エンジンを即時更新
     const searchForm = document.querySelector('.search-form');
     if (searchForm) {
       searchForm.setAttribute('data-current-engine', engine.name);
     }
 
-    // 触发自定义事件
+    // カスタムイベントを発火
     const event = new CustomEvent('defaultSearchEngineChanged', {
       detail: { engine: engine }
     });
@@ -179,15 +179,15 @@ function handleSearchEngineSelection(engine) {
   }
 }
 
-// 更新标签栏状态
+// タブバーの状態を更新
 function updateTabsState(engineName) {
   const defaultEngine = engineName.toLowerCase();
   const tabs = document.querySelectorAll('.tab');
-  
-  // 先移除所有 active 类
+
+  // すべての active クラスを先に削除
   tabs.forEach(tab => tab.classList.remove('active'));
-  
-  // 尝试找到对应的标签并添加 active 类
+
+  // 対応するタブを探して active クラスを追加
   const matchingTab = Array.from(tabs).find(tab => {
     const tabEngine = tab.getAttribute('data-engine').toLowerCase();
     return tabEngine === defaultEngine;
@@ -196,14 +196,14 @@ function updateTabsState(engineName) {
   if (matchingTab) {
     matchingTab.classList.add('active');
   }
-  // 如果是自定义引擎，可能没有对应的标签，这是正常的
+  // カスタムエンジンの場合、対応するタブがない場合があるが、これは正常
 }
 
-// 修改初始化函数
+// 初期化関数を修正
 function initializeSearchEngine() {
   console.log('[Search] Initializing search engine');
-  
-  // 确保 DOM 已经加载完成
+
+  // DOM の読み込みが完了していることを確認
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initializeSearchEngineUI();
@@ -213,34 +213,34 @@ function initializeSearchEngine() {
   }
 }
 
-// 新增 UI 初始化函数
+// UI 初期化関数を新規追加
 function initializeSearchEngineUI() {
   const defaultEngine = SearchEngineManager.getDefaultEngine();
   console.log('[Search] Default engine:', defaultEngine);
-  
+
   if (defaultEngine) {
     console.log('[Search] Updating UI for engine:', defaultEngine.name);
-    
-    // 确保搜索表单和图标元素存在
+
+    // 検索フォームとアイコン要素が存在することを確認
     const searchForm = document.querySelector('.search-form');
     const searchEngineIcon = document.getElementById('search-engine-icon');
-    
+
     if (searchForm && searchEngineIcon) {
-      // 更新搜索引擎图标
+      // 検索エンジンアイコンを更新
       updateSearchEngineIcon(defaultEngine);
-      
-      // 更新标签栏状态
+
+      // タブバーの状態を更新
       updateTabsState(defaultEngine.name);
-      
-      // 更新搜索表单中的默认搜索引擎
+
+      // 検索フォームのデフォルト検索エンジンを更新
       searchForm.setAttribute('data-current-engine', defaultEngine.name);
-      
-      // 确保图标正确加载
+
+      // アイコンが正しく読み込まれていることを確認
       if (searchEngineIcon.src !== defaultEngine.icon) {
         searchEngineIcon.src = defaultEngine.icon;
         searchEngineIcon.alt = `${getLocalizedMessage(defaultEngine.label)} Search`;
       }
-      
+
       console.log('[Search] UI successfully updated for engine:', defaultEngine.name);
     } else {
       console.error('[Search] Required DOM elements not found');
@@ -250,51 +250,51 @@ function initializeSearchEngineUI() {
   }
 }
 
-// 添加 getSearchUrl 函数
+// getSearchUrl 関数を追加
 function getSearchUrl(engine, query) {
   const allEngines = SearchEngineManager.getAllEngines();
   const engineConfig = allEngines.find(e => {
-    // 匹配引擎名称或别名
-    return e.name.toLowerCase() === engine.toLowerCase() || 
+    // エンジン名またはエイリアスで照合
+    return e.name.toLowerCase() === engine.toLowerCase() ||
            (e.aliases && e.aliases.some(alias => alias.toLowerCase() === engine.toLowerCase()));
   });
 
   if (!engineConfig) {
-    // 如果找不到对应的引擎配置,使用默认引擎
+    // 対応するエンジン設定が見つからない場合、デフォルトエンジンを使用
     const defaultEngine = SearchEngineManager.getDefaultEngine();
     return defaultEngine.url + encodeURIComponent(query);
   }
 
-  // 确保 URL 中包含查询参数占位符
-  const url = engineConfig.url.includes('%s') ? 
+  // URL にクエリパラメータのプレースホルダーが含まれていることを確認
+  const url = engineConfig.url.includes('%s') ?
     engineConfig.url.replace('%s', encodeURIComponent(query)) :
     engineConfig.url + encodeURIComponent(query);
 
   return url;
 }
 
-// 修改 createTemporarySearchTabs 函数中的点击事件处理
+// createTemporarySearchTabs 関数のクリックイベント処理を修正
 function createTemporarySearchTabs() {
   const tabsContainer = document.getElementById('tabs-container');
   if (!tabsContainer) return;
 
-  // 保留搜索提示文本
+  // 検索ヒントのテキストを保持
   const searchTips = tabsContainer.querySelector('.search-tips');
   tabsContainer.innerHTML = '';
   if (searchTips) {
     tabsContainer.appendChild(searchTips);
   }
 
-  // 获取启用的搜索引擎
+  // 有効化された検索エンジンを取得
   const enabledEngines = SearchEngineManager.getEnabledEngines();
   const defaultEngine = SearchEngineManager.getDefaultEngine();
 
-  // 为每个启用的搜索引擎创建标签
+  // 有効化された各検索エンジンのタブを作成
   enabledEngines.forEach(engine => {
     const tab = document.createElement('div');
     tab.className = 'tab';
     tab.setAttribute('data-engine', engine.name);
-    
+
     if (engine.name === defaultEngine.name) {
       tab.classList.add('active');
     }
@@ -309,24 +309,24 @@ function createTemporarySearchTabs() {
     tab.addEventListener('click', function() {
       const searchInput = document.querySelector('.search-input');
       const searchQuery = searchInput.value.trim();
-      
+
       if (searchQuery) {
-        // 移除所有标签的激活状态
+        // すべてのタブのアクティブ状態を削除
         tabsContainer.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        // 为当前点击的标签添加激活状态
+        // クリックされたタブにアクティブ状態を追加
         this.classList.add('active');
 
-        // 执行搜索
+        // 検索を実行
         const searchUrl = getSearchUrl(engine.name, searchQuery);
         window.open(searchUrl, '_blank');
-        
-        // 隐藏搜索建议
+
+        // 検索サジェストを非表示
         const searchSuggestions = document.querySelector('.search-suggestions-wrapper');
         if (searchSuggestions) {
           searchSuggestions.style.display = 'none';
         }
-        
-        // 延迟恢复默认搜索引擎状态
+
+        // 遅延してデフォルト検索エンジンの状態を復元
         setTimeout(() => {
           const defaultEngine = SearchEngineManager.getDefaultEngine();
           tabsContainer.querySelectorAll('.tab').forEach(t => {
@@ -344,10 +344,10 @@ function createTemporarySearchTabs() {
   });
 }
 
-// 修改 createSearchEngineDropdown 函数，添加对临时搜索标签的更新
+// createSearchEngineDropdown 関数を修正し、一時検索タブの更新を追加
 function createSearchEngineDropdown() {
   console.log('[Search] Creating dropdown menu');
-  
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initializeSearchEngine();
@@ -361,45 +361,45 @@ function createSearchEngineDropdown() {
   }
 }
 
-// 新增下拉菜单 UI 创建函数
+// ドロップダウンメニュー UI 作成関数を新規追加
 function createDropdownUI() {
-  // 将原来 createSearchEngineDropdown 中的 UI 创建代码移到这里
+  // 元の createSearchEngineDropdown の UI 作成コードをここに移動
   const existingDropdown = document.querySelector('.search-engine-dropdown');
   if (existingDropdown) {
     existingDropdown.remove();
   }
-  
+
   const searchForm = document.querySelector('.search-form');
   const iconContainer = document.querySelector('.search-icon-container');
   const dropdownContainer = document.createElement('div');
   dropdownContainer.className = 'search-engine-dropdown';
   dropdownContainer.style.display = 'none';
 
-  // 创建选项容器
+  // オプションコンテナを作成
   const optionsContainer = document.createElement('div');
   optionsContainer.className = 'search-engine-options-container';
 
-  // 获取启用的搜索引擎列表
+  // 有効化された検索エンジンのリストを取得
   const enabledEngines = SearchEngineManager.getEnabledEngines();
 
-  // 添加启用的搜索引擎选项
+  // 有効化された検索エンジンのオプションを追加
   enabledEngines.forEach(engine => {
     const option = createSearchEngineOption(engine);
     optionsContainer.appendChild(option);
   });
 
-  // 添加"添加搜索引擎"选项
+  // 「検索エンジンを追加」オプションを追加
   const addOption = createSearchEngineOption(null, true);
   optionsContainer.appendChild(addOption);
 
-  // 添加事件监听器
+  // イベントリスナーを追加
   iconContainer.addEventListener('click', (e) => {
     e.stopPropagation();
     const isVisible = dropdownContainer.style.display === 'block';
     dropdownContainer.style.display = isVisible ? 'none' : 'block';
   });
 
-  // 点击其他区域时关闭下拉菜单
+  // 他の領域をクリックした時にドロップダウンを閉じる
   document.addEventListener('click', () => {
     dropdownContainer.style.display = 'none';
   });
@@ -408,37 +408,37 @@ function createDropdownUI() {
   searchForm.appendChild(dropdownContainer);
 }
 
-// 添加显示搜索引擎对话框的函数
+// 検索エンジンダイアログを表示する関数を追加
 function showSearchEnginesDialog() {
   const dialog = document.getElementById('search-engines-dialog');
   if (!dialog) return;
 
-  // 生成搜索引擎列表
+  // 検索エンジンリストを生成
   createSearchEnginesList();
 
-  // 显示对话框
+  // ダイアログを表示
   dialog.style.display = 'block';
 
-  // 添加关闭按钮事件
+  // 閉じるボタンのイベントを追加
   const closeButton = dialog.querySelector('.close-button');
   if (closeButton) {
     closeButton.onclick = () => {
       dialog.style.display = 'none';
-      // 关闭对话框时也更新下拉菜单
+      // ダイアログを閉じる際にドロップダウンも更新
       createSearchEngineDropdown();
     };
   }
 
-  // 点击对话框外部关闭
+  // ダイアログ外部をクリックして閉じる
   dialog.onclick = (e) => {
     if (e.target === dialog) {
       dialog.style.display = 'none';
-      // 关闭对话框时也更新下拉菜单
+      // ダイアログを閉じる際にドロップダウンも更新
       createSearchEngineDropdown();
     }
   };
 
-  // 阻止对话框内容区域的点击事件冒泡
+  // ダイアログコンテンツ領域のクリックイベントのバブリングを阻止
   const modalContent = dialog.querySelector('.modal-content');
   if (modalContent) {
     modalContent.addEventListener('click', (e) => {
@@ -447,31 +447,31 @@ function showSearchEnginesDialog() {
   }
 }
 
-// 修改创建搜索引擎列表函数
+// 検索エンジンリスト作成関数を修正
 function createSearchEnginesList() {
   const aiContainer = document.getElementById('ai-search-engines');
   const searchContainer = document.getElementById('search-engines');
   const socialContainer = document.getElementById('social-media-engines');
-  
+
   if (!aiContainer || !searchContainer || !socialContainer) return;
 
-  // 清空所有容器的现有内容
+  // すべてのコンテナの既存コンテンツを空にする
   aiContainer.innerHTML = '';
   searchContainer.innerHTML = '';
   socialContainer.innerHTML = '';
 
-  // 获取已启用的搜索引擎
+  // 有効化された検索エンジンを取得
   const enabledEngines = SearchEngineManager.getEnabledEngines();
   const enabledEngineNames = enabledEngines.map(e => e.name);
 
-  // 修改创建搜索引擎项目的函数
+  // 検索エンジンアイテム作成関数を修正
   const createEngineItem = (engine) => {
     const engineItem = document.createElement('div');
     engineItem.className = 'search-engine-item';
 
     const checkboxContainer = document.createElement('label');
     checkboxContainer.className = 'custom-checkbox';
-    
+
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = enabledEngineNames.includes(engine.name);
@@ -500,33 +500,33 @@ function createSearchEnginesList() {
     engineItem.appendChild(checkboxContainer);
     engineItem.appendChild(engineInfo);
 
-    // 简化事件处理逻辑
+    // イベント処理ロジックを簡略化
     const toggleEngine = (e) => {
-      // 获取实际的复选框元素
+      // 実際のチェックボックス要素を取得
       const checkbox = e.currentTarget.querySelector('input[type="checkbox"]');
-      
-      // 排除删除按钮和复选框本身的点击
+
+      // 削除ボタンとチェックボックス自体のクリックを除外
       if (e.target.closest('.delete-custom-engine') || e.target === checkbox) {
         return;
       }
 
-      // 切换复选框状态
+      // チェックボックスの状態を切り替え
       checkbox.checked = !checkbox.checked;
-      
-      // 触发change事件以同步状态
+
+      // change イベントを発火して状態を同期
       checkbox.dispatchEvent(new Event('change', { bubbles: true }));
-      
-      // 更新样式和状态
+
+      // スタイルと状態を更新
       e.currentTarget.classList.toggle('selected', checkbox.checked);
       handleEngineToggle(engine, checkbox.checked);
     };
 
-    // 为整个项目添加点击事件
+    // アイテム全体にクリックイベントを追加
     engineItem.addEventListener('click', toggleEngine);
-    
-    // 移除复选框的点击事件阻止
+
+    // チェックボックスのクリックイベント阻止を削除
     checkbox.addEventListener('change', (e) => {
-      // 直接更新状态
+      // 状態を直接更新
       engineItem.classList.toggle('selected', e.target.checked);
       handleEngineToggle(engine, e.target.checked);
     });
@@ -534,7 +534,7 @@ function createSearchEnginesList() {
     return engineItem;
   };
 
-  // 填充每个分类
+  // 各カテゴリに入力
   ENGINE_CATEGORIES.AI.forEach(engineName => {
     const engine = ALL_ENGINES.find(e => e.name === engineName);
     if (engine) {
@@ -557,19 +557,19 @@ function createSearchEnginesList() {
   });
 }
 
-// 处理搜索引擎启用/禁用
+// 検索エンジンの有効化/無効化を処理
 function handleEngineToggle(engine, enabled) {
   if (enabled) {
     SearchEngineManager.addEngine(engine.name);
   } else {
     SearchEngineManager.removeEngine(engine.name);
   }
-  // 更新下拉菜单和临时搜索标签
+  // ドロップダウンメニューと一時検索タブを更新
   createSearchEngineDropdown();
   createTemporarySearchTabs();
 }
 
-// 修改 initCustomEngineForm 函数
+// initCustomEngineForm 関数を修正
 function initCustomEngineForm() {
   const addButton = document.getElementById('add-custom-engine');
   if (!addButton) return;
@@ -596,7 +596,7 @@ function initCustomEngineForm() {
       return;
     }
 
-    // 将 %s 替换为实际的查询参数占位符
+    // %s を実際のクエリパラメータのプレースホルダーに置換
     const processedUrl = url.includes('%s') ? url : `${url}${url.includes('?') ? '&' : '?'}q=%s`;
 
     const customEngine = {
@@ -607,32 +607,32 @@ function initCustomEngineForm() {
       isCustom: true
     };
 
-    // 保存自定义搜索引擎
+    // カスタム検索エンジンを保存
     await saveCustomEngine(customEngine);
 
-    // 清空输入框
+    // 入力欄をクリア
     nameInput.value = '';
     urlInput.value = '';
     iconInput.value = '';
 
-    // 刷新自定义搜索引擎列表
+    // カスタム検索エンジンリストを更新
     refreshCustomEngines();
 
-    // 添加成功提示
+    // 追加成功の通知
     alert(chrome.i18n.getMessage('searchEngineAddSuccess'));
   });
 
-  // 添加 URL 输入框的实时图标预览
+  // URL 入力欄のリアルタイムアイコンプレビューを追加
   const urlInput = document.getElementById('custom-engine-url');
   const iconInput = document.getElementById('custom-engine-icon');
-  
+
   urlInput.addEventListener('blur', async () => {
     const url = urlInput.value.trim();
     const nameInput = document.getElementById('custom-engine-name');
     const name = nameInput.value.trim();
-    
+
     if (url && !iconInput.value.trim()) {
-      // 显示加载动画
+      // ローディングアニメーションを表示
       const loadingIcon = document.createElement('div');
       loadingIcon.className = 'icon-loading-spinner';
       iconInput.parentNode.insertBefore(loadingIcon, iconInput.nextSibling);
@@ -642,7 +642,7 @@ function initCustomEngineForm() {
         const favicon = await getFavicon(url);
         iconInput.value = favicon || generateTextIcon(name || new URL(url).hostname);
       } finally {
-        // 移除加载动画
+        // ローディングアニメーションを削除
         iconInput.classList.remove('loading');
         if (loadingIcon) {
           loadingIcon.remove();
@@ -652,31 +652,31 @@ function initCustomEngineForm() {
   });
 }
 
-// 修改文本图标生成函数
+// テキストアイコン生成関数を修正
 function generateTextIcon(name) {
-  // 获取首个有效字符
+  // 最初の有効な文字を取得
   let firstChar = name.trim().charAt(0);
-  
-  // 如果是中文，直接使用
-  // 如果是英文，转换为大写
-  // 如果有空格，获取第一个单词的首字母
-  if (/^[\u4e00-\u9fa5]/.test(firstChar)) {
-    // 是中文字符
+
+  // 中国語の場合はそのまま使用
+  // 英語の場合は大文字に変換
+  // スペースがある場合は最初の単語の頭文字を取得
+  if (/^[一-龥]/.test(firstChar)) {
+    // 中国語文字
     firstChar = firstChar;
   } else {
-    // 非中文字符，获取第一个单词并转大写
+    // 非中国語文字、最初の単語を取得して大文字に変換
     firstChar = name.trim().split(/\s+/)[0].charAt(0).toUpperCase();
   }
 
-  // 创建 SVG 图标
+  // SVG アイコンを作成
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
       <rect width="40" height="40" rx="8" fill="#f0f0f0"/>
-      <text 
-        x="50%" 
-        y="50%" 
-        font-family="Arial, sans-serif" 
-        font-size="${/^[\u4e00-\u9fa5]/.test(firstChar) ? '18' : '20'}"
+      <text
+        x="50%"
+        y="50%"
+        font-family="Arial, sans-serif"
+        font-size="${/^[一-龥]/.test(firstChar) ? '18' : '20'}"
         font-weight="bold"
         fill="#666"
         text-anchor="middle"
@@ -687,15 +687,15 @@ function generateTextIcon(name) {
     </svg>
   `;
 
-  // 转换 SVG 为 data URL
+  // SVG を data URL に変換
   const svgBlob = new Blob([svg], { type: 'image/svg+xml' });
   return URL.createObjectURL(svgBlob);
 }
 
-// 修改 getFavicon 函数
+// getFavicon 関数を修正
 async function getFavicon(url) {
   try {
-    // 尝试从多个可能的来源获取图标
+    // 複数の候補ソースからアイコンを取得
     const domain = new URL(url).hostname;
     const iconSources = [
       `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
@@ -703,7 +703,7 @@ async function getFavicon(url) {
       `https://${domain}/favicon.ico`
     ];
 
-    // 测试图标是否可用
+    // アイコンが利用可能かテスト
     for (const src of iconSources) {
       try {
         const response = await fetch(src);
@@ -714,18 +714,18 @@ async function getFavicon(url) {
         continue;
       }
     }
-    
-    // 如果所有图标源都失败，返回文本图标
+
+    // すべてのアイコンソースが失敗した場合、テキストアイコンを返す
     return null;
   } catch (e) {
     return null;
   }
 }
 
-// 修改 saveCustomEngine 函数
+// saveCustomEngine 関数を修正
 async function saveCustomEngine(engine) {
   try {
-    // 如果没有提供图标，尝试获取网站图标
+    // アイコンが提供されていない場合、サイトアイコンの取得を試みる
     if (!engine.icon) {
       const favicon = await getFavicon(engine.url);
       engine.icon = favicon || generateTextIcon(engine.label);
@@ -734,46 +734,46 @@ async function saveCustomEngine(engine) {
     const customEngines = getCustomEngines();
     customEngines.push(engine);
     localStorage.setItem('customSearchEngines', JSON.stringify(customEngines));
-    
-    // 自动启用新添加的搜索引擎
+
+    // 新しく追加された検索エンジンを自動的に有効化
     SearchEngineManager.addEngine(engine.name);
-    // 立即更新下拉菜单
+    // ドロップダウンメニューを即時更新
     createSearchEngineDropdown();
   } catch (error) {
     console.error('Error saving custom engine:', error);
-    // 使用文本图标作为后备
+    // フォールバックとしてテキストアイコンを使用
     engine.icon = generateTextIcon(engine.label);
     const customEngines = getCustomEngines();
     customEngines.push(engine);
     localStorage.setItem('customSearchEngines', JSON.stringify(customEngines));
-    // 立即更新下拉菜单
+    // ドロップダウンメニューを即時更新
     createSearchEngineDropdown();
   }
 }
 
-// 获取自定义搜索引擎列表
+// カスタム検索エンジンリストを取得
 function getCustomEngines() {
   const stored = localStorage.getItem('customSearchEngines');
   return stored ? JSON.parse(stored) : [];
 }
 
-// 修改 deleteCustomEngine 函数
+// deleteCustomEngine 関数を修正
 function deleteCustomEngine(engineId) {
   if (confirm(chrome.i18n.getMessage('searchEngineDeleteConfirm'))) {
     const customEngines = getCustomEngines();
     const filtered = customEngines.filter(e => e.name !== engineId);
     localStorage.setItem('customSearchEngines', JSON.stringify(filtered));
-    
-    // 如果该引擎已启用，则从启用列表中移除
+
+    // そのエンジンが有効化されていた場合、有効化リストから削除
     SearchEngineManager.removeEngine(engineId);
-    // 立即更新下拉菜单
+    // ドロップダウンメニューを即時更新
     createSearchEngineDropdown();
-    
+
     refreshCustomEngines();
   }
 }
 
-// 刷新自定义搜索引擎列表
+// カスタム検索エンジンリストを更新
 function refreshCustomEngines() {
   const container = document.getElementById('custom-engines');
   if (!container) return;
@@ -789,7 +789,7 @@ function refreshCustomEngines() {
 
     const checkboxContainer = document.createElement('label');
     checkboxContainer.className = 'custom-checkbox';
-    
+
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = enabledEngineNames.includes(engine.name);
@@ -826,33 +826,33 @@ function refreshCustomEngines() {
     engineItem.appendChild(engineInfo);
     engineItem.appendChild(deleteButton);
 
-    // 简化事件处理逻辑
+    // イベント処理ロジックを簡略化
     const toggleEngine = (e) => {
-      // 获取实际的复选框元素
+      // 実際のチェックボックス要素を取得
       const checkbox = e.currentTarget.querySelector('input[type="checkbox"]');
-      
-      // 排除删除按钮和复选框本身的点击
+
+      // 削除ボタンとチェックボックス自体のクリックを除外
       if (e.target.closest('.delete-custom-engine') || e.target === checkbox) {
         return;
       }
 
-      // 切换复选框状态
+      // チェックボックスの状態を切り替え
       checkbox.checked = !checkbox.checked;
-      
-      // 触发change事件以同步状态
+
+      // change イベントを発火して状態を同期
       checkbox.dispatchEvent(new Event('change', { bubbles: true }));
-      
-      // 更新样式和状态
+
+      // スタイルと状態を更新
       e.currentTarget.classList.toggle('selected', checkbox.checked);
       handleEngineToggle(engine, checkbox.checked);
     };
 
-    // 为整个项目添加点击事件
+    // アイテム全体にクリックイベントを追加
     engineItem.addEventListener('click', toggleEngine);
-    
-    // 移除复选框的点击事件阻止
+
+    // チェックボックスのクリックイベント阻止を削除
     checkbox.addEventListener('change', (e) => {
-      // 直接更新状态
+      // 状態を直接更新
       engineItem.classList.toggle('selected', e.target.checked);
       handleEngineToggle(engine, e.target.checked);
     });
@@ -861,7 +861,7 @@ function refreshCustomEngines() {
   });
 }
 
-// 创建新的初始化函数
+// 新しい初期化関数を作成
 function initializeSearchEngineDialog() {
   const dialog = document.getElementById('search-engines-dialog');
   if (dialog) {
@@ -871,7 +871,7 @@ function initializeSearchEngineDialog() {
         dialog.style.display = 'none';
       });
     }
-    
+
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) {
         dialog.style.display = 'none';
@@ -886,13 +886,13 @@ function initializeSearchEngineDialog() {
     }
   }
 
-  // 初始化自定义搜索引擎表单
+  // カスタム検索エンジンフォームを初期化
   initCustomEngineForm();
-  // 刷新自定义搜索引擎列表
+  // カスタム検索エンジンリストを更新
   refreshCustomEngines();
 }
 
-// 修改 updateSearchEngineIcon 函数
+// updateSearchEngineIcon 関数を修正
 function updateSearchEngineIcon(engine) {
   if (typeof engine === 'string') {
     setSearchEngineIcon(engine);
@@ -901,19 +901,19 @@ function updateSearchEngineIcon(engine) {
   }
 }
 
-// 添加 setSearchEngineIcon 函数
+// setSearchEngineIcon 関数を追加
 function setSearchEngineIcon(engineName) {
   const searchEngineIcon = document.getElementById('search-engine-icon');
   if (!searchEngineIcon) return;
 
   const allEngines = SearchEngineManager.getAllEngines();
   const engine = allEngines.find(e => e.name === engineName);
-  
+
   if (engine) {
     searchEngineIcon.src = engine.icon;
     searchEngineIcon.alt = `${getLocalizedMessage(engine.label)} Search`;
   } else {
-    // 使用默认图标
+    // デフォルトアイコンを使用
     searchEngineIcon.src = '../images/placeholder-icon.svg';
     searchEngineIcon.alt = 'Search';
   }
@@ -926,12 +926,12 @@ function getSearchEngineIconPath(engineName) {
   return engine ? engine.icon : '../images/placeholder-icon.svg';
 }
 
-// 在文件末尾统一导出所有需要的函数和变量
-export { 
-  SearchEngineManager, 
-  updateSearchEngineIcon, 
+// ファイル末尾で必要なすべての関数と変数をまとめてエクスポート
+export {
+  SearchEngineManager,
+  updateSearchEngineIcon,
   setSearchEngineIcon,
-  createSearchEngineDropdown, 
+  createSearchEngineDropdown,
   initializeSearchEngineDialog,
   getSearchUrl,
   createTemporarySearchTabs,

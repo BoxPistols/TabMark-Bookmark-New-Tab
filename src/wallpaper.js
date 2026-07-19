@@ -1,45 +1,45 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 检查 WelcomeManager 是否已经加载
+    // WelcomeManager が読み込まれているか確認
     if (!window.WelcomeManager) {
         console.error('WelcomeManager not found. Make sure welcome.js is loaded before wallpaper.js');
     }
     const wallpaperManager = new WallpaperManager();
 });
 
-// WallpaperManager 类用于处理所有壁纸相关的操作
+// WallpaperManager クラス — 壁紙に関するすべての操作を処理する
 class WallpaperManager {
     constructor() {
-        // 首先初始化所有必要的属性
+        // まず必要なプロパティをすべて初期化する
         this.wallpaperOptions = document.querySelectorAll('.wallpaper-option');
         this.uploadInput = document.getElementById('upload-wallpaper');
         this.mainElement = document.querySelector('main');
-        
-        // 初始化预设壁纸列表
+
+        // プリセット壁紙リストを初期化する
         this.initializePresetWallpapers();
-        
-        // 初始化预加载队列
+
+        // プリロードキューを初期化する
         this.preloadQueue = new Set();
         this.preloadedImages = new Map();
-        
-        // 初始化用户壁纸数组
+
+        // ユーザー壁紙配列を初期化する
         this.userWallpapers = [];
-        
-        // 初始化其他属性
+
+        // その他のプロパティを初期化する
         this.activeOption = null;
-        
-        // 加载用户壁纸
+
+        // ユーザー壁紙を読み込む
         this.loadUserWallpapers();
-        
-        // 初始化事件监听和其他设置
+
+        // イベントリスナーおよびその他の設定を初期化する
         this.initializeEventListeners();
         this.initialize();
-        
-        // 初始化必应壁纸
+
+        // Bing 壁紙を初期化する
         this.bingWallpapers = [];
         this.initBingWallpapers();
     }
 
-    // 新增方法：初始化预设壁纸列表
+    // 新規メソッド：プリセット壁紙リストを初期化する
     initializePresetWallpapers() {
         this.presetWallpapers = [
             {
@@ -85,17 +85,17 @@ class WallpaperManager {
         ];
     }
 
-    // 修改 loadPresetWallpapers 方法，添加错误处理
+    // loadPresetWallpapers メソッドを修正し、エラー処理を追加する
     async loadPresetWallpapers() {
         const wallpaperContainer = document.querySelector('.wallpaper-options');
         if (!wallpaperContainer) {
             console.error('Wallpaper container not found');
             return;
         }
-        
+
         wallpaperContainer.innerHTML = '';
 
-        // 添加预设壁纸
+        // プリセット壁紙を追加する
         if (Array.isArray(this.presetWallpapers)) {
             this.presetWallpapers.forEach(preset => {
                 const option = this.createWallpaperOption(preset.url, preset.title);
@@ -103,7 +103,7 @@ class WallpaperManager {
             });
         }
 
-        // 添加用户上传的壁纸
+        // ユーザーがアップロードした壁紙を追加する
         if (Array.isArray(this.userWallpapers)) {
             this.userWallpapers.forEach(wallpaper => {
                 const option = this.createWallpaperOption(
@@ -125,32 +125,32 @@ class WallpaperManager {
     }
 
     initializeEventListeners() {
-        // 初始化上传事件监听
+        // アップロードイベントリスナーを初期化する
         this.uploadInput.addEventListener('change', (event) => this.handleFileUpload(event));
 
-        // 初始化重置按钮事件监听
+        // リセットボタンのイベントリスナーを初期化する
         const resetButton = document.getElementById('reset-wallpaper');
         if (resetButton) {
             resetButton.addEventListener('click', () => this.resetWallpaper());
         }
 
-        // 添加图片加载错误处理
+        // 画像読み込みエラー処理を追加する
         window.addEventListener('error', (e) => this.handleImageError(e), true);
 
-        // 添加检查缓存按钮事件监听
+        // キャッシュ確認ボタンのイベントリスナーを追加する
         const checkCacheButton = document.getElementById('check-wallpaper-cache');
         if (checkCacheButton) {
             checkCacheButton.addEventListener('click', () => this.checkWallpaperCache());
         }
 
-        // 纯色背景选项的点击事件
+        // 単色背景オプションのクリックイベント
         document.querySelectorAll('.settings-bg-option').forEach(option => {
             option.addEventListener('click', () => {
                 this.handleBackgroundOptionClick(option);
             });
         });
 
-        // 壁纸选项的点击事件
+        // 壁紙オプションのクリックイベント
         document.querySelectorAll('.wallpaper-option').forEach(option => {
             option.addEventListener('click', () => {
                 this.handleWallpaperOptionClick(option);
@@ -159,30 +159,30 @@ class WallpaperManager {
     }
 
     handleBackgroundOptionClick(option) {
-        // 移除所有选项的 active 状态
+        // すべてのオプションの active 状態を解除する
         this.clearAllActiveStates();
-        
-        // 设置当前选项为 active
+
+        // 現在のオプションを active に設定する
         option.classList.add('active');
         this.activeOption = option;
-        
-        // 应用纯色背景
+
+        // 単色背景を適用する
         const bgClass = option.getAttribute('data-bg');
-        // 检查是否为暗黑模式
+        // ダークモードかどうかを確認する
         const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
         if (isDarkMode) {
-            // 在暗黑模式下保持暗色背景
+            // ダークモードでは暗い背景を維持する
             document.documentElement.className = bgClass;
             document.documentElement.setAttribute('data-theme', 'dark');
         } else {
             document.documentElement.className = bgClass;
         }
-        
-        // 清除壁纸
+
+        // 壁紙をクリアする
         this.clearWallpaper();
         localStorage.setItem('useDefaultBackground', 'true');
-        
-        // 更新欢迎消息颜色
+
+        // ウェルカムメッセージの色を更新する
         const welcomeElement = document.getElementById('welcome-message');
         if (welcomeElement && window.WelcomeManager) {
             window.WelcomeManager.adjustTextColor(welcomeElement);
@@ -190,46 +190,46 @@ class WallpaperManager {
     }
 
     handleWallpaperOptionClick(option) {
-        // 移除所有选项的 active 状态
+        // すべてのオプションの active 状態を解除する
         this.clearAllActiveStates();
-        
-        // 设置当前选项为 active
+
+        // 現在のオプションを active に設定する
         option.classList.add('active');
         this.activeOption = option;
-        
-        // 应用壁纸
+
+        // 壁紙を適用する
         const wallpaperUrl = option.getAttribute('data-wallpaper-url');
         this.setWallpaper(wallpaperUrl);
-        
-        // 清除纯色背景
+
+        // 単色背景をクリアする
         document.documentElement.className = '';
         localStorage.removeItem('useDefaultBackground');
     }
 
     clearAllActiveStates() {
-        // 清除所有纯色背景选项的 active 状态
+        // すべての単色背景オプションの active 状態を解除する
         document.querySelectorAll('.settings-bg-option').forEach(option => {
             option.classList.remove('active');
         });
-        
-        // 清除所有壁纸选项的 active 状态
+
+        // すべての壁紙オプションの active 状態を解除する
         document.querySelectorAll('.wallpaper-option').forEach(option => {
             option.classList.remove('active');
         });
-        // 清除所有必应壁纸选项的 active 状态
+        // すべての Bing 壁紙オプションの active 状態を解除する
         document.querySelectorAll('.bing-wallpaper-item').forEach(option => {
             option.classList.remove('active');
         });
     }
 
-    // 优化预加载方法
+    // プリロードメソッドを最適化する
     preloadWallpapers() {
         this.presetWallpapers.forEach(preset => {
             if (!this.preloadedImages.has(preset.url)) {
                 const img = new Image();
                 img.src = preset.url;
                 this.preloadQueue.add(preset.url);
-                
+
                 img.onload = () => {
                     this.preloadedImages.set(preset.url, img);
                     this.preloadQueue.delete(preset.url);
@@ -238,25 +238,25 @@ class WallpaperManager {
         });
     }
 
-    // 初始化壁纸状态
+    // 壁紙の状態を初期化する
     async initializeWallpaper() {
         const savedWallpaper = localStorage.getItem('originalWallpaper');
         const useDefaultBackground = localStorage.getItem('useDefaultBackground');
         const savedBg = localStorage.getItem('selectedBackground');
         const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
 
-        // 清除所有选中状态
+        // すべての選択状態をクリアする
         this.clearAllActiveStates();
 
         if (useDefaultBackground === 'true') {
-            // 如果使用纯色背景，激活对应的选项
+            // 単色背景を使用する場合、対応するオプションをアクティブにする
             const bgClass = savedBg || 'gradient-background-7';
             const bgOption = document.querySelector(`.settings-bg-option[data-bg="${bgClass}"]`);
-            
+
             if (bgOption) {
                 bgOption.classList.add('active');
                 this.activeOption = bgOption;
-                // 在暗黑模式下保持暗色背景
+                // ダークモードでは暗い背景を維持する
                 if (isDarkMode) {
                     document.documentElement.className = bgClass;
                     document.documentElement.setAttribute('data-theme', 'dark');
@@ -268,21 +268,21 @@ class WallpaperManager {
         }
 
         if (savedWallpaper) {
-            // 如果使用壁纸，查找对应的选项（包括用户上传的壁纸）
+            // 壁紙を使用する場合、対応するオプションを検索する（ユーザーアップロード壁紙を含む）
             let wallpaperOption = document.querySelector(`.wallpaper-option[data-wallpaper-url="${savedWallpaper}"]`);
-            
-            // 如果找不到对应选项，可能是用户上传的壁纸
+
+            // 対応するオプションが見つからない場合、ユーザーがアップロードした壁紙の可能性がある
             if (!wallpaperOption) {
-                // 重新加载壁纸选项
+                // 壁紙オプションを再読み込みする
                 await this.loadPresetWallpapers();
                 wallpaperOption = document.querySelector(`.wallpaper-option[data-wallpaper-url="${savedWallpaper}"]`);
             }
-            
+
             if (wallpaperOption) {
                 wallpaperOption.classList.add('active');
                 this.activeOption = wallpaperOption;
             }
-            
+
             await new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
@@ -293,7 +293,7 @@ class WallpaperManager {
                 img.src = savedWallpaper;
             });
         } else {
-            // 如果没有保存的壁纸和背景，使用默认背景
+            // 保存された壁紙も背景もない場合、デフォルト背景を使用する
             const defaultBgOption = document.querySelector('.settings-bg-option[data-bg="gradient-background-7"]');
             if (defaultBgOption) {
                 defaultBgOption.classList.add('active');
@@ -305,28 +305,28 @@ class WallpaperManager {
         }
     }
 
-    // 重置壁纸
+    // 壁紙をリセットする
     resetWallpaper() {
-        // 清除所有选中状态
+        // すべての選択状態をクリアする
         this.clearAllActiveStates();
         this.clearWallpaper();
-        
-        // 设置默认背景
+
+        // デフォルト背景を設定する
         const defaultBgOption = document.querySelector('.settings-bg-option[data-bg="gradient-background-7"]');
         if (defaultBgOption) {
             defaultBgOption.classList.add('active');
             this.activeOption = defaultBgOption;
             document.documentElement.className = 'gradient-background-7';
-            // 保存默认背景设置
+            // デフォルト背景設定を保存する
             localStorage.setItem('useDefaultBackground', 'true');
             localStorage.setItem('selectedBackground', 'gradient-background-7');
         }
-        
-        // 使用本地化的成功提示
+
+        // ローカライズされた成功メッセージを使用する
         alert(chrome.i18n.getMessage('wallpaperResetSuccess'));
     }
 
-    // 清除壁纸样式
+    // 壁紙スタイルをクリアする
     clearWallpaper() {
         document.body.classList.remove('has-wallpaper');
         document.body.style.removeProperty('--wallpaper-image');
@@ -334,7 +334,7 @@ class WallpaperManager {
         this.mainElement.style.backgroundImage = 'none';
     }
 
-    // 修改应用壁纸方法
+    // 壁紙適用メソッドを修正する
     applyWallpaper(url) {
         const backgroundStyle = {
             backgroundImage: `url("${url}")`,
@@ -344,14 +344,14 @@ class WallpaperManager {
             backgroundAttachment: 'fixed'
         };
 
-        // 使用 requestAnimationFrame 确保样式更新在下一帧执行
+        // requestAnimationFrame を使用してスタイル更新を次のフレームで実行する
         requestAnimationFrame(() => {
             document.body.classList.add('has-wallpaper');
             document.body.style.setProperty('--wallpaper-image', `url("${url}")`);
             Object.assign(this.mainElement.style, backgroundStyle);
             Object.assign(document.body.style, backgroundStyle);
-            
-            // 更新欢迎消息颜色
+
+            // ウェルカムメッセージの色を更新する
             const welcomeElement = document.getElementById('welcome-message');
             if (welcomeElement && window.WelcomeManager) {
                 window.WelcomeManager.adjustTextColor(welcomeElement);
@@ -359,12 +359,12 @@ class WallpaperManager {
         });
     }
 
-    // 设置新壁纸
+    // 新しい壁紙を設定する
     async setWallpaper(url) {
         if (!url) return;
 
         try {
-            // 如果是 Unsplash 图片，添加优化参数
+            // Unsplash 画像の場合、最適化パラメータを追加する
             if (url.includes('images.unsplash.com')) {
                 url = `${url}?q=80&w=1920&auto=format&fit=crop`;
             }
@@ -376,28 +376,28 @@ class WallpaperManager {
             document.documentElement.className = '';
             await this.applyAndSaveWallpaper(url);
         } catch (error) {
-            console.error('设置壁纸失败:', error);
-            alert('设置壁纸失败，请重试');
+            console.error('壁紙の設定に失敗しました:', error);
+            alert('壁紙の設定に失敗しました。もう一度お試しください');
         }
     }
 
-    // 修改 applyAndSaveWallpaper 方法
+    // applyAndSaveWallpaper メソッドを修正する
     async applyAndSaveWallpaper(dataUrl) {
         try {
-            // 在保存新壁纸前，先清除所有相关的存储
+            // 新しい壁紙を保存する前に、関連するすべてのストレージをクリアする
             this.clearWallpaperCache();
-            
-            // 压缩图片数据以减少存储大小
+
+            // ストレージサイズを削減するために画像データを圧縮する
             const compressedDataUrl = await this.compressImageForStorage(dataUrl);
-            
+
             try {
-                // 尝试保存压缩后的数据
+                // 圧縮後のデータを保存する
                 localStorage.setItem('originalWallpaper', compressedDataUrl);
             } catch (storageError) {
-                console.warn('无法保存壁纸到本地存储，将只保存在内存中');
+                console.warn('壁紙をローカルストレージに保存できません。メモリのみに保存します');
             }
-            
-            // 更新内存缓存
+
+            // メモリキャッシュを更新する
             if (this.wallpaperCache) {
                 URL.revokeObjectURL(this.wallpaperCache.src);
                 this.wallpaperCache.src = '';
@@ -405,34 +405,34 @@ class WallpaperManager {
             this.wallpaperCache = new Image();
             this.wallpaperCache.src = dataUrl;
 
-            // 应用壁纸
+            // 壁紙を適用する
             await this.applyWallpaper(dataUrl);
         } catch (error) {
             console.error('Failed to save wallpaper:', error);
-            alert('设置壁纸失败，请重试');
+            alert('壁紙の設定に失敗しました。もう一度お試しください');
         }
     }
 
-    // 添加新方法：压缩图片数据
+    // 新規メソッド：画像データを圧縮する
     async compressImageForStorage(dataUrl) {
         return new Promise((resolve) => {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
-                
-                // 计算压缩后的尺寸，最大宽度1920px
+
+                // 圧縮後のサイズを計算する（最大幅 1920px）
                 const maxWidth = 1920;
                 const scale = Math.min(1, maxWidth / img.width);
                 canvas.width = img.width * scale;
                 canvas.height = img.height * scale;
-                
+
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                
-                // 使用较低的质量来减少数据大小
+
+                // データサイズを削減するために低品質を使用する
                 const compressedDataUrl = canvas.toDataURL('image/jpeg', 1);
-                
-                // 清理内存
+
+                // メモリを解放する
                 URL.revokeObjectURL(img.src);
                 resolve(compressedDataUrl);
             };
@@ -440,7 +440,7 @@ class WallpaperManager {
         });
     }
 
-    // 创建缩略图
+    // サムネイルを作成する
     createThumbnail(dataUrl, callback) {
         const img = new Image();
         img.onload = () => {
@@ -458,7 +458,7 @@ class WallpaperManager {
         img.src = dataUrl;
     }
 
-    // 处理文件上传
+    // ファイルアップロードを処理する
     handleFileUpload(event) {
         const file = event.target.files[0];
         if (!this.validateFile(file)) return;
@@ -468,20 +468,20 @@ class WallpaperManager {
         reader.onload = async (e) => {
             try {
                 const compressedDataUrl = await this.compressImageForStorage(e.target.result);
-                
-                // 保存到用户壁纸列表
+
+                // ユーザー壁紙リストに保存する
                 this.userWallpapers.unshift({
                     url: compressedDataUrl,
-                    title: '自定义壁纸',
+                    title: 'カスタム壁紙',
                     timestamp: Date.now()
                 });
 
-                // 修改限制数量，比如改为10张
+                // 上限枚数を変更する（例: 10枚に変更）
                 const MAX_WALLPAPERS = 1;
                 if (this.userWallpapers.length > MAX_WALLPAPERS) {
-                    // 删除最旧的壁纸
+                    // 最も古い壁紙を削除する
                     const removedWallpapers = this.userWallpapers.splice(MAX_WALLPAPERS);
-                    // 清理被删除壁纸的资源
+                    // 削除された壁紙のリソースをクリアする
                     removedWallpapers.forEach(wallpaper => {
                         if (wallpaper.url) {
                             URL.revokeObjectURL(wallpaper.url);
@@ -489,12 +489,12 @@ class WallpaperManager {
                     });
                 }
 
-                // 保存到localStorage
+                // localStorage に保存する
                 try {
                     localStorage.setItem('userWallpapers', JSON.stringify(this.userWallpapers));
                 } catch (storageError) {
                     console.warn('Storage quota exceeded, removing oldest wallpapers');
-                    // 如果存储失败，继续删除旧壁纸直到能够存储为止
+                    // ストレージが失敗した場合、保存できるまで古い壁紙を削除し続ける
                     while (this.userWallpapers.length > 1) {
                         this.userWallpapers.pop();
                         try {
@@ -508,19 +508,19 @@ class WallpaperManager {
 
                 await this.loadPresetWallpapers();
                 await this.setWallpaper(compressedDataUrl);
-                
+
             } catch (error) {
-                console.error('处理壁纸时出错:', error);
-                alert('设置壁纸失败，请重试');
+                console.error('壁紙の処理中にエラーが発生しました:', error);
+                alert('壁紙の設定に失敗しました。もう一度お試しください');
             }
         };
         reader.onerror = () => alert(chrome.i18n.getMessage('fileReadError'));
         reader.readAsDataURL(file);
-        
+
         event.target.value = '';
     }
 
-    // 验证上传的文件
+    // アップロードされたファイルを検証する
     validateFile(file) {
         if (!file) return false;
         if (!file.type.startsWith('image/')) {
@@ -534,102 +534,102 @@ class WallpaperManager {
         return true;
     }
 
-    // 获取最大屏幕分辨率
+    // 最大画面解像度を取得する
     getMaxScreenResolution() {
         const pixelRatio = window.devicePixelRatio || 1;
         let maxWidth = window.screen.width;
         let maxHeight = window.screen.height;
 
-        // 设置基准分辨率为1920x1080
+        // 基準解像度を 1920x1080 に設定する
         const baseWidth = 1920;
         const baseHeight = 1080;
 
-        // 如果是高分屏，适当提高分辨率，但不超过2K
+        // 高解像度ディスプレイの場合、解像度を適度に上げるが 2K を超えない
         if (pixelRatio > 1) {
             maxWidth = Math.min(maxWidth * pixelRatio, 2560);
             maxHeight = Math.min(maxHeight * pixelRatio, 1440);
         }
 
-        // 返回较小的值：实际分辨率或基准分辨率
+        // 小さい方の値を返す：実際の解像度または基準解像度
         return {
             width: Math.min(maxWidth, baseWidth),
             height: Math.min(maxHeight, baseHeight)
         };
     }
 
-    // 计算最大文件大小
+    // 最大ファイルサイズを計算する
     calculateMaxFileSize() {
         const maxResolution = this.getMaxScreenResolution();
         const pixelCount = maxResolution.width * maxResolution.height;
         const baseSize = pixelCount * 4; // 4 bytes per pixel (RGBA)
 
-        // 简化压缩比率
-        let compressionRatio = 0.7; // 默认70%质量
+        // 圧縮率を簡略化する
+        let compressionRatio = 0.7; // デフォルト 70% 品質
         if (pixelCount > 1920 * 1080) {
-            compressionRatio = 0.5; // 更高分辨率使用50%质量
+            compressionRatio = 0.5; // より高い解像度では 50% 品質を使用する
         }
 
-        // 限制最终文件大小在2MB到5MB之间
+        // 最終ファイルサイズを 2MB〜5MB の範囲に制限する
         const maxSize = Math.round(baseSize * compressionRatio);
         return Math.min(Math.max(maxSize, 2 * 1024 * 1024), 5 * 1024 * 1024);
     }
 
-    // 压缩并设置壁纸
+    // 壁紙を圧縮して設定する
     compressAndSetWallpaper(img, maxResolution) {
-        // 先生成并显示低质量预览
+        // まず低品質プレビューを生成して表示する
         const previewCanvas = document.createElement('canvas');
         const previewCtx = previewCanvas.getContext('2d');
         const previewWidth = Math.round(img.width * 0.1);
         const previewHeight = Math.round(img.height * 0.1);
-        
+
         previewCanvas.width = previewWidth;
         previewCanvas.height = previewHeight;
         previewCtx.drawImage(img, 0, 0, previewWidth, previewHeight);
-        
-        // 显示模糊预览
+
+        // ぼかしプレビューを表示する
         const previewUrl = previewCanvas.toDataURL('image/jpeg', 0.5);
         this.setWallpaper(previewUrl);
 
-        // 然后异步处理高质量版本
+        // 次に高品質版を非同期処理する
         requestAnimationFrame(() => {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
 
-            // 保持图片比例
+            // 画像の比率を維持する
             const ratio = Math.min(
                 maxResolution.width / img.width,
                 maxResolution.height / img.height
             );
-            
+
             const width = Math.round(img.width * ratio);
             const height = Math.round(img.height * ratio);
 
             canvas.width = width;
             canvas.height = height;
 
-            // 使用更好的图像平滑算法
+            // より良い画像スムージングアルゴリズムを使用する
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
-            
+
             ctx.drawImage(img, 0, 0, width, height);
 
-            // 使用较高的压缩质量
+            // より高い圧縮品質を使用する
             const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
             this.setWallpaper(compressedDataUrl);
         });
     }
 
-    // 处理图片加载错误
+    // 画像読み込みエラーを処理する
     handleImageError(e) {
         if (e.target.tagName === 'IMG' || e.target.tagName === 'IMAGE') {
-            console.error('图片加载失败:', e.target.src);
+            console.error('画像の読み込みに失敗しました:', e.target.src);
             if (e.target.src !== this.defaultWallpaper) {
                 this.setWallpaper(this.defaultWallpaper);
             }
         }
     }
 
-    // 添加新方法：创建壁纸选项元素
+    // 新規メソッド：壁紙オプション要素を作成する
     createWallpaperOption(url, title, isUploaded = false) {
         const option = document.createElement('div');
         option.className = 'wallpaper-option';
@@ -637,7 +637,7 @@ class WallpaperManager {
         option.title = title;
         option.style.backgroundImage = `url('${url}')`;
 
-        // 如果是上传的壁纸，添加标识
+        // アップロードされた壁紙の場合、識別バッジを追加する
         if (isUploaded) {
             const badge = document.createElement('span');
             badge.className = 'uploaded-wallpaper-badge';
@@ -660,7 +660,7 @@ class WallpaperManager {
         return option;
     }
 
-    // 新增：生成缩略图方法
+    // 新規：サムネイル生成メソッド
     generateThumbnail(imageUrl) {
         return new Promise((resolve, reject) => {
             const img = new Image();
@@ -669,8 +669,8 @@ class WallpaperManager {
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
 
-                // 计算合适的缩略图尺寸
-                const maxSize = 150; // 更小的缩略图尺寸
+                // 適切なサムネイルサイズを計算する
+                const maxSize = 150; // より小さいサムネイルサイズ
                 const ratio = Math.min(maxSize / img.width, maxSize / img.height);
                 const width = Math.round(img.width * ratio);
                 const height = Math.round(img.height * ratio);
@@ -681,7 +681,7 @@ class WallpaperManager {
                 ctx.imageSmoothingQuality = 'high';
                 ctx.drawImage(img, 0, 0, width, height);
 
-                // 使用webp格式（如果浏览器支持）
+                // WebP 形式を使用する（ブラウザがサポートしている場合）
                 if (this.supportsWebP()) {
                     resolve(canvas.toDataURL('image/webp', 0.8));
                 } else {
@@ -694,28 +694,28 @@ class WallpaperManager {
         });
     }
 
-    // 检查WebP支持
+    // WebP サポートを確認する
     supportsWebP() {
         const canvas = document.createElement('canvas');
         return canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
     }
 
-    // 添加清理缓存的方法
+    // キャッシュをクリアするメソッドを追加する
     clearWallpaperCache() {
         if (this.wallpaperCache) {
             URL.revokeObjectURL(this.wallpaperCache.src);
             this.wallpaperCache.src = '';
             this.wallpaperCache = null;
         }
-        
+
         localStorage.removeItem('originalWallpaper');
         localStorage.removeItem('selectedWallpaper');
         localStorage.removeItem('wallpaperThumbnail');
-        // 不要清除用户壁纸列表
+        // ユーザー壁紙リストはクリアしない
         // localStorage.removeItem('userWallpapers');
     }
 
-    // 添加加载在线壁纸的方法
+    // オンライン壁紙を読み込むメソッドを追加する
     loadOnlineWallpapers() {
         const container = document.querySelector('.wallpaper-options-container');
         if (!container) return;
@@ -724,34 +724,34 @@ class WallpaperManager {
             const option = document.createElement('div');
             option.className = 'wallpaper-option';
             option.setAttribute('data-wallpaper-url', wallpaper.url);
-            
-            // 创建缩略图
+
+            // サムネイルを作成する
             const img = document.createElement('img');
             img.src = wallpaper.thumbnail;
             img.alt = 'Online Wallpaper';
             img.className = 'wallpaper-thumbnail';
-            
+
             option.appendChild(img);
             container.appendChild(option);
 
-            // 添加点击事件
+            // クリックイベントを追加する
             option.addEventListener('click', () => {
                 this.setWallpaper(wallpaper.url);
             });
         });
     }
 
-    // 添加新方法：加载用户壁纸
+    // 新規メソッド：ユーザー壁紙を読み込む
     loadUserWallpapers() {
         try {
             const savedWallpapers = localStorage.getItem('userWallpapers');
             if (savedWallpapers) {
                 this.userWallpapers = JSON.parse(savedWallpapers);
-                // 验证每个壁纸的有效性
+                // 各壁紙の有効性を検証する
                 this.userWallpapers = this.userWallpapers.filter(wallpaper => {
                     return wallpaper && wallpaper.url && typeof wallpaper.url === 'string';
                 });
-                // 更新localStorage
+                // localStorage を更新する
                 localStorage.setItem('userWallpapers', JSON.stringify(this.userWallpapers));
             }
         } catch (error) {
@@ -760,7 +760,7 @@ class WallpaperManager {
         }
     }
 
-    // 修改 getLocalizedMessage 方法以支持参数
+    // getLocalizedMessage メソッドを修正してパラメータをサポートする
     getLocalizedMessage(key, fallback, substitutions = []) {
         try {
             const message = chrome.i18n.getMessage(key, substitutions);
@@ -768,7 +768,7 @@ class WallpaperManager {
         } catch (error) {
             console.warn(`Failed to get localized message for key: ${key}`, error);
             if (substitutions.length > 0) {
-                // 如果有替换参数，手动替换fallback中的占位符
+                // 置換パラメータがある場合、fallback 内のプレースホルダーを手動で置換する
                 return fallback.replace(/\$1/g, substitutions[0])
                              .replace(/\$2/g, substitutions[1]);
             }
@@ -776,17 +776,17 @@ class WallpaperManager {
         }
     }
 
-    // 修改显示分辨率警告的代码
+    // 解像度警告表示コードを修正する
     handleFileRead(e, file, maxSize) {
         const img = new Image();
         img.onload = () => {
             const maxResolution = this.getMaxScreenResolution();
-            
+
             if (img.width < maxResolution.width || img.height < maxResolution.height) {
-                // 传递分辨率参数
+                // 解像度パラメータを渡す
                 const warning = this.getLocalizedMessage(
                     'lowResolutionWarning',
-                    `图片分辨率过低，建议使用至少 ${maxResolution.width}x${maxResolution.height} 的图片以获得最佳效果`,
+                    `画像の解像度が低すぎます。最良の結果を得るには少なくとも ${maxResolution.width}x${maxResolution.height} の画像を使用することをお勧めします`,
                     [maxResolution.width.toString(), maxResolution.height.toString()]
                 );
                 alert(warning);
@@ -799,50 +799,50 @@ class WallpaperManager {
                     this.compressAndSetWallpaper(img, maxResolution);
                 }
             } catch (error) {
-                console.error('处理壁纸时出错:', error);
-                alert(this.getLocalizedMessage('wallpaperSetError', '设置壁纸失败，请重试'));
+                console.error('壁紙の処理中にエラーが発生しました:', error);
+                alert(this.getLocalizedMessage('wallpaperSetError', '壁紙の設定に失敗しました。もう一度お試しください'));
             } finally {
                 URL.revokeObjectURL(img.src);
             }
         };
         img.onerror = () => {
-            alert(this.getLocalizedMessage('imageLoadError', '图片加载失败，请尝试其他图片'));
+            alert(this.getLocalizedMessage('imageLoadError', '画像の読み込みに失敗しました。別の画像をお試しください'));
             URL.revokeObjectURL(img.src);
         };
         img.src = e.target.result;
     }
 
-    // 初始化必应壁纸
+    // Bing 壁紙を初期化する
     async initBingWallpapers() {
         try {
-            // 获取8天的必应壁纸
+            // 8日分の Bing 壁紙を取得する
             const wallpapers = await this.fetchBingWallpapers(4);
             this.bingWallpapers = wallpapers;
-            
-            // 渲染壁纸
+
+            // 壁紙をレンダリングする
             this.renderBingWallpapers();
         } catch (error) {
             console.error('Failed to initialize Bing wallpapers:', error);
         }
     }
 
-    // 获取必应壁纸
+    // Bing 壁紙を取得する
     async fetchBingWallpapers(count = 4) {
         try {
-            // 使用中国的必应 API，添加 UHD 参数获取高清壁纸
+            // 中国の Bing API を使用し、UHD パラメータを追加して高解像度壁紙を取得する
             const response = await fetch(
                 `https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=${count}&mkt=zh-CN&uhd=1&uhdwidth=3840&uhdheight=2160`
             );
             const data = await response.json();
-            
+
             if (!data?.images) {
                 console.error('No images data in response');
                 return [];
             }
 
-            // 使用解构赋值和箭头函数简化代码
+            // 分割代入とアロー関数を使用してコードを簡略化する
             return data.images.map(({ url, title, copyright, startdate }) => ({
-                // 使用中国的必应域名
+                // 中国の Bing ドメインを使用する
                 url: `https://cn.bing.com${url}`,
                 title: title || copyright?.split('(')[0]?.trim() || 'Bing Wallpaper',
                 copyright,
@@ -854,20 +854,20 @@ class WallpaperManager {
         }
     }
 
-    // 渲染必应壁纸
+    // Bing 壁紙をレンダリングする
     renderBingWallpapers() {
         const container = document.querySelector('.bing-wallpapers-grid');
         if (!container) return;
-        
+
         container.innerHTML = '';
         const fragment = document.createDocumentFragment();
-        this.bingWallpapers.forEach(wallpaper => 
+        this.bingWallpapers.forEach(wallpaper =>
             fragment.appendChild(this.createBingWallpaperElement(wallpaper))
         );
         container.appendChild(fragment);
     }
 
-    // 创建必应壁纸元素
+    // Bing 壁紙要素を作成する
     createBingWallpaperElement(wallpaper) {
         const { url, title, date } = wallpaper;
         const element = document.createElement('div');
@@ -882,7 +882,7 @@ class WallpaperManager {
             </div>
         `;
 
-        // 修改点击事件，使用 handleWallpaperOptionClick
+        // クリックイベントを修正し、handleWallpaperOptionClick を使用する
         element.addEventListener('click', () => {
             this.handleWallpaperOptionClick(element);
         });
@@ -890,7 +890,7 @@ class WallpaperManager {
         return element;
     }
 
-    // 格式化日期
+    // 日付をフォーマットする
     formatDate(dateStr) {
         try {
             const year = dateStr.slice(0, 4);
@@ -906,7 +906,7 @@ class WallpaperManager {
 }
 
 function optimizeMemoryUsage(img) {
-    // 在压缩完成后释放原始图片内存
+    // 圧縮完了後に元の画像のメモリを解放する
     const url = img.src;
     img.onload = null;
     img.src = '';

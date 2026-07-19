@@ -2,19 +2,19 @@
   function getSelectedText() {
     const selection = window.getSelection();
     const selectedText = selection.toString().trim();
-    
-    // 检查选区是否包含扩展的 Shadow DOM
+
+    // 選択範囲が拡張機能の Shadow DOM を含むか確認
     if (selection.rangeCount > 0) {
       const range = selection.getRangeAt(0);
       const container = range.commonAncestorContainer;
-      
-      // 如果选区在扩展的 Shadow DOM 内，返回空字符串
-      if (extensionContainer.contains(container) || 
+
+      // 選択範囲が拡張機能の Shadow DOM 内にある場合、空文字列を返す
+      if (extensionContainer.contains(container) ||
           (shadow && shadow.contains(container))) {
         return '';
       }
     }
-    
+
     return selectedText;
   }
 
@@ -78,37 +78,37 @@
 
   async function displayBookmarks() {
     try {
-      // 1. 获取所有书签
+      // 1. すべてのブックマークを取得
       const bookmarks = await fetchBookmarks();
       const bookmarkListContainer = shadow.getElementById('bookmark-list');
       bookmarkListContainer.innerHTML = '';
 
-      // 2. 获取默认文件夹列表
+      // 2. デフォルトフォルダーリストを取得
       const { defaultFolders } = await chrome.storage.sync.get('defaultFolders');
       const { lastViewedFolder } = await chrome.storage.local.get('lastViewedFolder');
-      
+
       let folderToShow = null;
       let folderContents = [];
 
-      // 3. 修改逻辑以匹配新标签页，但通过消息传递获取书签
+      // 3. 新しいタブページに合わせてロジックを修正し、メッセージパッシング経由でブックマークを取得
       if (defaultFolders?.items?.length > 0) {
-        // 检查上次访问的文件夹是否在默认文件夹列表中
+        // 最後にアクセスしたフォルダーがデフォルトフォルダーリストに含まれるか確認
         let folderToActivate;
-        
+
         if (lastViewedFolder && defaultFolders.items.some(f => f.id === lastViewedFolder)) {
           folderToActivate = lastViewedFolder;
         } else {
-          // 否则使用第一个默认文件夹
+          // それ以外の場合は最初のデフォルトフォルダーを使用
           folderToActivate = defaultFolders.items[0].id;
         }
-        
+
         try {
-          // 通过消息传递获取文件夹信息
-          const response = await chrome.runtime.sendMessage({ 
-            action: 'getBookmarkFolder', 
-            folderId: folderToActivate 
+          // メッセージパッシング経由でフォルダー情報を取得
+          const response = await chrome.runtime.sendMessage({
+            action: 'getBookmarkFolder',
+            folderId: folderToActivate
           });
-          
+
           if (response.success && response.folder) {
             folderToShow = response.folder;
             if (response.children) {
@@ -120,15 +120,15 @@
         }
       }
 
-      // 如果没有找到有效的文件夹，回退到根书签文件夹(id='1')
+      // 有効なフォルダーが見つからない場合、ルートブックマークフォルダー(id='1')にフォールバック
       if (!folderToShow) {
         try {
-          // 通过消息传递获取根文件夹信息
-          const response = await chrome.runtime.sendMessage({ 
-            action: 'getBookmarkFolder', 
-            folderId: '1' 
+          // メッセージパッシング経由でルートフォルダー情報を取得
+          const response = await chrome.runtime.sendMessage({
+            action: 'getBookmarkFolder',
+            folderId: '1'
           });
-          
+
           if (response.success && response.folder) {
             folderToShow = response.folder;
             if (response.children) {
@@ -140,23 +140,23 @@
         }
       }
 
-      // 显示选定的文件夹内容
+      // 選択したフォルダーの内容を表示
       if (folderToShow) {
         if (folderToShow.url) {
           bookmarkListContainer.appendChild(createBookmarkElement(folderToShow));
         } else if (folderContents.length > 0) {
-          // 使用已获取的文件夹内容
+          // 取得済みのフォルダー内容を使用
           folderContents.forEach(child => {
             if (child.url) {
               bookmarkListContainer.appendChild(createBookmarkElement(child));
             }
           });
         } else {
-          // 如果没有预先获取的内容，尝试通过递归显示
+          // 事前取得した内容がない場合、再帰的に表示を試みる
           displayBookmarksRecursive(folderToShow, bookmarkListContainer);
         }
       } else {
-        // 最后的回退方案：显示所有书签
+        // 最終フォールバック: すべてのブックマークを表示
         displayBookmarksRecursive(bookmarks[0], bookmarkListContainer);
       }
 
@@ -199,7 +199,7 @@
         if (response && response.defaultBookmarkId !== undefined) {
           resolve(response.defaultBookmarkId);
         } else {
-          reject(new Error('无法获取默认书签 ID'));
+          reject(new Error('デフォルトブックマーク ID を取得できません'));
         }
       });
     });
@@ -246,10 +246,10 @@
   shadow.appendChild(floatingButton);
   shadow.appendChild(sidebarContainer);
 
-  // 添加关闭按钮的点击事件处理
+  // 閉じるボタンのクリックイベントを追加
   const closeButton = floatingButton.querySelector('.tooltip-close');
   closeButton?.addEventListener('click', (e) => {
-    e.stopPropagation(); // 阻止事件冒泡
+    e.stopPropagation(); // イベントの伝播を阻止
     chrome.storage.local.set({ 'hideFloatingTooltip': true }, () => {
       const tooltip = floatingButton.querySelector('.floating-tooltip');
       if (tooltip) {
@@ -258,7 +258,7 @@
     });
   });
 
-  // 检查是否需要显示提示
+  // ツールチップを表示するか確認
   chrome.storage.local.get(['hideFloatingTooltip'], (result) => {
     if (result.hideFloatingTooltip) {
       const tooltip = floatingButton.querySelector('.floating-tooltip');
@@ -339,8 +339,8 @@
 
   floatingButton.addEventListener('click', (event) => {
     if (event.altKey) {
-      // Alt + 点击打开侧边栏
-      chrome.runtime.sendMessage({ 
+      // Alt + クリックでサイドパネルを開く
+      chrome.runtime.sendMessage({
         action: 'openSidePanel'
       }, (response) => {
         if (chrome.runtime.lastError) {
@@ -348,7 +348,7 @@
         }
       });
     } else {
-      // 普通点击打开搜索面板
+      // 通常クリックで検索パネルを開く
       if (sidebarContainer) {
         sidebarContainer.classList.remove('collapsed');
       }
@@ -476,7 +476,7 @@
 
     aside ul li {
       display: flex;
-      position: relative; 
+      position: relative;
       font-size: 14px;
       font-weight: 600;
       color: #1a202c;
@@ -631,7 +631,7 @@
       line-height: 1.4;
     }
 
-    /* 箭头样式优化 */
+    /* 矢印スタイルの最適化 */
     .floating-tooltip:after {
       content: '';
       position: absolute;
@@ -644,7 +644,7 @@
       box-shadow: 3px -3px 3px rgba(0, 0, 0, 0.05);
     }
 
-    /* 暗色模式适配 */
+    /* ダークモード対応 */
     [data-theme="dark"] .floating-tooltip {
       background: #1f2937;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -916,10 +916,10 @@
 
   log('Content script initialized');
 
-  // 在文件顶部声明变量
+  // ファイル先頭で変数を宣言
   let isFloatingBallEnabled = true;
 
-  // 更新悬浮球显示状态的函数
+  // フローティングボールの表示状態を更新する関数
   function updateFloatingBallVisibility(enabled) {
     isFloatingBallEnabled = enabled;
     if (floatingButton) {
@@ -932,12 +932,12 @@
     }
   }
 
-  // 初始化时获取设置
+  // 初期化時に設定を取得
   chrome.storage.sync.get(['enableFloatingBall'], (result) => {
     updateFloatingBallVisibility(result.enableFloatingBall !== false);
   });
 
-  // 监听来自 background 的消息
+  // background からのメッセージを監視
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'updateFloatingBall') {
       updateFloatingBallVisibility(request.enabled);
@@ -946,7 +946,7 @@
     return true;
   });
 
-  // 确保在创建悬浮球时应用当前设置
+  // フローティングボール作成時に現在の設定を適用
   floatingButton.style.display = isFloatingBallEnabled ? 'flex' : 'none';
 
   const style = document.createElement('style');
@@ -955,17 +955,17 @@
       user-select: none;
       -webkit-user-select: none;
     }
-    
+
     #bookmark-list {
       user-select: none;
       -webkit-user-select: none;
     }
-    
+
     .bookmark-link, .bookmark-title {
       user-select: none;
       -webkit-user-select: none;
     }
-    
+
     #search-switcher {
       user-select: none;
       -webkit-user-select: none;
@@ -975,16 +975,16 @@
   shadow.appendChild(style);
 
   function openSidePanel() {
-    chrome.runtime.sendMessage({ 
+    chrome.runtime.sendMessage({
       action: 'openSidePanel'
     }, (response) => {
       if (chrome.runtime.lastError || !response?.success) {
-        console.error('Failed to open side panel:', 
+        console.error('Failed to open side panel:',
           chrome.runtime.lastError?.message || response?.error || 'Unknown error');
-          
-        // 如果失败，尝试延迟重试一次
+
+        // 失敗した場合、遅延して一度リトライを試みる
         setTimeout(() => {
-          chrome.runtime.sendMessage({ 
+          chrome.runtime.sendMessage({
             action: 'openSidePanel',
             retry: true
           });

@@ -1,51 +1,51 @@
-// 当扩展安装或更新时触发
+// 拡張機能のインストールまたは更新時にトリガー
 chrome.runtime.onInstalled.addListener((details) => {
   console.log("Extension installed or updated:", details.reason);
-  
+
   if (details.reason === chrome.runtime.OnInstalledReason.INSTALL) {
     chrome.tabs.create({ url: "chrome://newtab" });
     chrome.storage.local.set({ defaultBookmarkId: null });
-    chrome.storage.sync.set({ 
-      openInNewTab: true, // 默认在新标签页打开
-      sidepanelOpenInNewTab: true, // 默认在新标签页打开
-      sidepanelOpenInSidepanel: false // 默认不在侧边栏内打开
+    chrome.storage.sync.set({
+      openInNewTab: true, // デフォルトで新しいタブで開く
+      sidepanelOpenInNewTab: true, // デフォルトで新しいタブで開く
+      sidepanelOpenInSidepanel: false // デフォルトでサイドパネル内では開かない
     });
   }
 
-  // 检查命令是否正确注册
+  // コマンドが正しく登録されているか確認
   chrome.commands.getAll((commands) => {
     console.log("Registered commands:", commands);
-    
-    // 查找侧边栏命令
+
+    // サイドパネルコマンドを検索
     const sidePanelCommand = commands.find(cmd => cmd.name === "open_side_panel");
     if (sidePanelCommand) {
       console.log("Side panel command registered with shortcut:", sidePanelCommand.shortcut);
     } else {
       console.warn("Side panel command not found! Available commands:", commands.map(cmd => cmd.name).join(", "));
-      
-      // 检查是否有其他可能的侧边栏命令
-      const alternativeCommand = commands.find(cmd => 
-        cmd.name === "_execute_action_with_ui" || 
-        cmd.name.includes("side") || 
+
+      // 他のサイドパネルコマンドの候補を確認
+      const alternativeCommand = commands.find(cmd =>
+        cmd.name === "_execute_action_with_ui" ||
+        cmd.name.includes("side") ||
         cmd.name.includes("panel")
       );
-      
+
       if (alternativeCommand) {
         console.log("Found alternative command that might be for side panel:", alternativeCommand);
       }
     }
   });
-  
-  // 注册侧边栏导航内容脚本
+
+  // サイドパネルナビゲーションコンテンツスクリプトを登録
   registerSidePanelNavigationScript();
 });
 
-// 注册侧边栏导航内容脚本
+// サイドパネルナビゲーションコンテンツスクリプトを登録
 function registerSidePanelNavigationScript() {
-  // 我们不再使用 chrome.scripting.registerContentScripts
-  // 因为在 manifest.json 中已经静态注册了内容脚本
+  // chrome.scripting.registerContentScripts は使用しない
+  // manifest.json に既に静的に内容スクリプトが登録されているため
   console.log('Using static content script registration from manifest.json');
-  // 不需要动态注册，因为在 manifest.json 中已经有这个内容脚本:
+  // 動的登録は不要。manifest.json に既にこのコンテンツスクリプトが存在するため:
   // {
   //   "matches": ["<all_urls>"],
   //   "js": ["src/sidepanel-navigation.js"],
@@ -53,36 +53,36 @@ function registerSidePanelNavigationScript() {
   // }
 }
 
-// 修改防重复机制
+// 重複防止機構を修正
 const openingTabs = new Set();
 const DEBOUNCE_TIME = 1000;
 
 function createTab(url, options = {}) {
   return new Promise((resolve, reject) => {
-    // 检查是否正在打开相同的 URL
+    // 同じURLを開こうとしているか確認
     if (openingTabs.has(url)) {
       console.log('Preventing duplicate tab open for URL:', url);
       reject(new Error('Duplicate request'));
       return;
     }
 
-    // 添加到正在打开的集合中
+    // 開いている最中のセットに追加
     openingTabs.add(url);
 
-    // 创建新标签页
-    chrome.tabs.create({ 
+    // 新しいタブを作成
+    chrome.tabs.create({
       url: url,
       active: true,
       ...options
     }, (tab) => {
       if (chrome.runtime.lastError) {
-        openingTabs.delete(url); // 发生错误时立即移除
+        openingTabs.delete(url); // エラー発生時に即座に削除
         reject(chrome.runtime.lastError);
       } else {
         resolve(tab);
       }
 
-      // 设置延时移除URL
+      // URLの遅延削除を設定
       setTimeout(() => {
         openingTabs.delete(url);
       }, DEBOUNCE_TIME);
@@ -90,47 +90,47 @@ function createTab(url, options = {}) {
   });
 }
 
-// 合并所有消息监听逻辑到一个监听器中
+// すべてのメッセージリスナーロジックを一つのリスナーにまとめる
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   console.log('Received message in background:', request);
-  
-  // 处理侧边栏导航消息
+
+  // サイドパネルナビゲーションメッセージを処理
   if (request.action === 'navigateHome') {
     const homePath = 'src/sidepanel.html';
-    
-    // 返回到侧边栏主页
+
+    // サイドパネルのホームに戻る
     chrome.sidePanel.setOptions({
       path: homePath
     }).then(() => {
       console.log('Successfully navigated to sidepanel home');
-      
-      // 获取当前的历史记录状态
+
+      // 現在の履歴状態を取得
       chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
         let history = result.sidePanelHistory || [];
         let currentIndex = result.sidePanelCurrentIndex || -1;
-        
+
         console.log('Current history before home navigation:', {
           historyLength: history.length,
           currentIndex: currentIndex,
           history: history.length > 0 ? history.map(u => u.substring(0, 30) + '...') : []
         });
-        
-        // 如果历史记录为空，初始化它
+
+        // 履歴が空の場合は初期化する
         if (history.length === 0) {
           history = [homePath];
           currentIndex = 0;
           console.log('Home: Initialized empty history');
         } else {
-          // 正常导航情况
-          // 如果在历史记录中间导航，需要截断历史记录
+          // 通常のナビゲーション
+          // 履歴の途中でナビゲートしている場合は履歴を切り捨てる
           if (currentIndex < history.length - 1) {
             history = history.slice(0, currentIndex + 1);
             console.log('Home: Truncated forward history from', history.length, 'to', currentIndex + 1);
           }
-          
-          // 检查历史记录中最后一个条目是否已经是主页
+
+          // 履歴の最後のエントリがすでにホームページかどうかを確認
           if (history[history.length - 1] !== homePath) {
-            // 添加主页到历史记录末尾
+            // ホームページを履歴の末尾に追加
             currentIndex++;
             history.push(homePath);
             console.log('Home: Added home page to history at index', currentIndex);
@@ -138,8 +138,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             console.log('Home: Last entry is already the home page, not adding duplicate');
           }
         }
-        
-        // 更新历史记录
+
+        // 履歴を更新
         chrome.storage.local.set({
           sidePanelHistory: history,
           sidePanelCurrentIndex: currentIndex
@@ -151,8 +151,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             canGoBack: currentIndex > 0,
             canGoForward: currentIndex < history.length - 1
           });
-          
-          // 通知内容脚本更新导航状态
+
+          // コンテンツスクリプトにナビゲーション状態の更新を通知
           if (sender.tab && sender.tab.id) {
             try {
               chrome.tabs.sendMessage(sender.tab.id, {
@@ -167,8 +167,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               console.error('Error sending message to tab:', error);
             }
           }
-          
-          sendResponse({ 
+
+          sendResponse({
             success: true,
             canGoBack: currentIndex > 0,
             canGoForward: currentIndex < history.length - 1
@@ -179,21 +179,21 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       console.error('Error navigating to sidepanel home:', error);
       sendResponse({ success: false, error: error.message });
     });
-    return true; // 保持消息通道开放以进行异步响应
+    return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
   }
-  
+
   if (request.action === 'navigateBack' || request.action === 'navigateForward') {
-    // 获取历史记录状态
+    // 履歴状態を取得
     chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
       if (!result.sidePanelHistory || result.sidePanelCurrentIndex === undefined) {
         console.error('No history state found for navigation');
         sendResponse({ success: false, error: 'No history state found' });
         return;
       }
-      
+
       const history = result.sidePanelHistory;
       let currentIndex = result.sidePanelCurrentIndex;
-      
+
       console.log('Current navigation state before operation:', {
         action: request.action,
         historyLength: history.length,
@@ -202,16 +202,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         canGoForward: currentIndex < history.length - 1,
         history: history.map(u => u.substring(0, 30) + '...')
       });
-      
-      // 根据导航方向更新索引
+
+      // ナビゲーション方向に応じてインデックスを更新
       if (request.action === 'navigateBack' && currentIndex > 0) {
         currentIndex--;
       } else if (request.action === 'navigateForward' && currentIndex < history.length - 1) {
         currentIndex++;
       } else {
         console.log('Cannot navigate in requested direction');
-        sendResponse({ 
-          success: false, 
+        sendResponse({
+          success: false,
           error: 'Cannot navigate in requested direction',
           canGoBack: currentIndex > 0,
           canGoForward: currentIndex < history.length - 1,
@@ -220,13 +220,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
         return;
       }
-      
+
       const targetUrl = history[currentIndex];
       console.log(`Navigating ${request.action === 'navigateBack' ? 'back' : 'forward'} to:`, targetUrl, 'Index:', currentIndex);
-      
-      // 更新存储中的当前索引
+
+      // ストレージの現在のインデックスを更新
       chrome.storage.local.set({ sidePanelCurrentIndex: currentIndex }, () => {
-        // 更新侧边栏URL
+        // サイドパネルのURLを更新
         chrome.sidePanel.setOptions({
           path: targetUrl
         }).then(() => {
@@ -237,8 +237,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             canGoBack: currentIndex > 0,
             canGoForward: currentIndex < history.length - 1
           });
-          
-          // 通知内容脚本更新导航状态
+
+          // コンテンツスクリプトにナビゲーション状態の更新を通知
           if (sender.tab && sender.tab.id) {
             try {
               chrome.tabs.sendMessage(sender.tab.id, {
@@ -253,8 +253,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               console.log('Error sending message to tab:', err);
             }
           }
-          
-          sendResponse({ 
+
+          sendResponse({
             success: true,
             currentIndex: currentIndex,
             canGoBack: currentIndex > 0,
@@ -268,26 +268,26 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
       });
     });
-    
-    return true; // 保持消息通道开放以进行异步响应
+
+    return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
   }
-  
-  // 处理获取导航状态的请求
+
+  // ナビゲーション状態取得リクエストを処理
   if (request.action === 'getNavigationState') {
-    // 获取历史记录状态
+    // 履歴状態を取得
     chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
       if (!result.sidePanelHistory || result.sidePanelCurrentIndex === undefined) {
         console.log('No history state found for navigation status check, initializing empty state');
-        // 初始化历史记录
+        // 履歴を初期化
         const initialHistory = ['src/sidepanel.html'];
         const initialIndex = 0;
-        
+
         chrome.storage.local.set({
           sidePanelHistory: initialHistory,
           sidePanelCurrentIndex: initialIndex
         }, () => {
-          sendResponse({ 
-            success: true, 
+          sendResponse({
+            success: true,
             canGoBack: false,
             canGoForward: false,
             initialized: true,
@@ -297,13 +297,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
         return;
       }
-      
+
       const history = result.sidePanelHistory;
       const currentIndex = result.sidePanelCurrentIndex;
       const url = request.url || (history[currentIndex] || '');
       const canGoBack = currentIndex > 0;
       const canGoForward = currentIndex < history.length - 1;
-      
+
       console.log('Navigation state requested:', {
         historyLength: history.length,
         currentIndex: currentIndex,
@@ -311,8 +311,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         canGoForward: canGoForward,
         history: history.map(u => u.substring(0, 30) + '...')
       });
-      
-      // 通知内容脚本更新导航状态
+
+      // コンテンツスクリプトにナビゲーション状態の更新を通知
       if (sender.tab && sender.tab.id) {
         try {
           chrome.tabs.sendMessage(sender.tab.id, {
@@ -329,8 +329,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           console.error('Error sending message to tab:', err);
         }
       }
-      
-      sendResponse({ 
+
+      sendResponse({
         success: true,
         currentIndex: currentIndex,
         canGoBack: canGoBack,
@@ -339,70 +339,70 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         historyLength: history.length
       });
     });
-    
-    return true; // 保持消息通道开放以进行异步响应
+
+    return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
   }
-  
-  // 处理侧边栏内部链接点击并记录到历史
+
+  // サイドパネル内部リンクのクリックを処理して履歴に記録
   if (request.action === 'recordAndNavigate') {
     const url = request.url;
     console.log('Recording and navigating to URL in side panel:', url);
-    
-    // 获取当前历史记录状态
+
+    // 現在の履歴状態を取得
     chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
       let history = result.sidePanelHistory || [];
       let currentIndex = result.sidePanelCurrentIndex || -1;
-      
-      // 记录当前状态用于调试
+
+      // デバッグ用に現在の状態を記録
       console.log('Before update - History state:', {
         historyLength: history.length,
         currentIndex: currentIndex,
         history: history.length > 0 ? history.map(u => u.substring(0, 30) + '...') : []
       });
-      
-      // 处理初始情况
+
+      // 初期状態の処理
       if (history.length === 0) {
-        // 如果历史记录为空，先添加一个主页记录
+        // 履歴が空の場合、まずホームページのレコードを追加
         history.push('src/sidepanel.html');
         currentIndex = 0;
         console.log('Initialized empty history with homepage');
       }
-      
-      // 计算新的索引位置
+
+      // 新しいインデックス位置を計算
       if (currentIndex < history.length - 1) {
-        // 如果在历史记录中间导航，则需要截断历史记录
+        // 履歴の途中でナビゲートしている場合は履歴を切り捨てる
         currentIndex++;
         console.log(`Navigating from middle of history: Increasing currentIndex to ${currentIndex} and truncating`);
         history = history.slice(0, currentIndex);
       } else {
-        // 正常添加到历史记录末尾
+        // 通常通り履歴の末尾に追加
         currentIndex++;
         console.log(`Adding to end of history: new currentIndex = ${currentIndex}`);
       }
-      
-      // 添加新URL到历史记录
+
+      // 新しいURLを履歴に追加
       history.push(url);
-      
+
       console.log('Updated history state:', {
         historyLength: history.length,
         currentIndex: currentIndex,
-        history: history.map(u => u.substring(0, 30) + '...') // 日志中只显示URL的前30个字符
+        history: history.map(u => u.substring(0, 30) + '...') // ログにはURLの先頭30文字のみ表示
       });
-      
-      // 更新存储中的历史记录状态
+
+      // ストレージの履歴状態を更新
       chrome.storage.local.set({
         sidePanelHistory: history,
         sidePanelCurrentIndex: currentIndex
       }, () => {
-        // 重新获取存储的状态，确保它已正确更新
+        // ストレージの状態を再取得して正しく更新されたか確認
         chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (verifyResult) => {
           console.log('Verified storage update:', {
             historyLength: verifyResult.sidePanelHistory.length,
             currentIndex: verifyResult.sidePanelCurrentIndex,
             history: verifyResult.sidePanelHistory.map(u => u.substring(0, 30) + '...')
           });
-          
-          // 使用Chrome侧边栏API更新URL
+
+          // Chrome サイドパネル API を使用して URL を更新
           chrome.sidePanel.setOptions({
             path: url
           }).then(() => {
@@ -413,8 +413,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               canGoBack: currentIndex > 0,
               canGoForward: currentIndex < history.length - 1
             });
-            
-            // 通知内容脚本更新导航状态
+
+            // コンテンツスクリプトにナビゲーション状態の更新を通知
             if (sender.tab && sender.tab.id) {
               try {
                 chrome.tabs.sendMessage(sender.tab.id, {
@@ -429,8 +429,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 console.error('Error sending message to tab:', error);
               }
             }
-            
-            sendResponse({ 
+
+            sendResponse({
               success: true,
               currentIndex: currentIndex,
               canGoBack: currentIndex > 0,
@@ -444,89 +444,89 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
       });
     });
-    
-    return true; // 保持消息通道开放以进行异步响应
+
+    return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
   }
-  
-  // 处理从侧边栏打开URL的请求
+
+  // サイドパネルでURLを開くリクエストを処理
   if (request.action === 'openUrlInSidePanel') {
     const url = request.url;
     console.log('Opening URL in side panel:', url);
-    
-    // 检查是否需要更新历史记录
+
+    // 履歴を更新する必要があるか確認
     if (request.updateHistory !== false) {
-      // 获取当前历史记录状态
+      // 現在の履歴状態を取得
       chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
         let history = result.sidePanelHistory || [];
         let currentIndex = result.sidePanelCurrentIndex || -1;
-        
-        // 记录当前状态用于调试
+
+        // デバッグ用に現在の状態を記録
         console.log('Before update (direct URL) - History state:', {
           historyLength: history.length,
           currentIndex: currentIndex,
           history: history.length > 0 ? history.map(u => u.substring(0, 30) + '...') : []
         });
-        
-        // 处理初始情况
+
+        // 初期状態の処理
         if (history.length === 0) {
-          // 如果历史记录为空，添加主页作为第一个条目
+          // 履歴が空の場合、ホームページを最初のエントリとして追加
           history.push('src/sidepanel.html');
           currentIndex = 0;
           console.log('Direct URL: Initialized empty history with homepage');
         }
-        
-        // 计算新的索引位置
+
+        // 新しいインデックス位置を計算
         if (currentIndex < history.length - 1) {
-          // 如果在历史记录中间导航，则需要截断历史记录
+          // 履歴の途中でナビゲートしている場合は履歴を切り捨てる
           currentIndex++;
           console.log(`Direct URL: Navigating from middle of history: Increasing currentIndex to ${currentIndex} and truncating`);
           history = history.slice(0, currentIndex);
         } else {
-          // 正常添加到历史记录末尾
+          // 通常通り履歴の末尾に追加
           currentIndex++;
           console.log(`Direct URL: Adding to end of history: new currentIndex = ${currentIndex}`);
         }
-        
-        // 添加新URL到历史记录
+
+        // 新しいURLを履歴に追加
         history.push(url);
-        
+
         console.log('Updated history state for direct URL open:', {
           historyLength: history.length,
           currentIndex: currentIndex,
-          history: history.map(u => u.substring(0, 30) + '...') // 日志中只显示URL的前30个字符
+          history: history.map(u => u.substring(0, 30) + '...') // ログにはURLの先頭30文字のみ表示
         });
-        
-        // 更新存储中的历史记录状态
+
+        // ストレージの履歴状態を更新
         chrome.storage.local.set({
           sidePanelHistory: history,
           sidePanelCurrentIndex: currentIndex
         }, () => {
-          // 重新获取存储的状态，确保它已正确更新
+          // ストレージの状態を再取得して正しく更新されたか確認
           chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (verifyResult) => {
             console.log('Verified direct URL storage update:', {
               historyLength: verifyResult.sidePanelHistory.length,
               currentIndex: verifyResult.sidePanelCurrentIndex,
               history: verifyResult.sidePanelHistory.map(u => u.substring(0, 30) + '...')
             });
-            
-            // 使用Chrome侧边栏API更新URL
+
+            // Chrome サイドパネル API を使用して URL を更新
             navigateToUrl(url, sender, sendResponse, request.isNavigating);
           });
         });
       });
     } else {
-      // 不更新历史记录，直接导航
+      // 履歴を更新せず直接ナビゲート
       navigateToUrl(url, sender, sendResponse, request.isNavigating);
     }
-    
-    return true; // 保持消息通道开放以进行异步响应
+
+    return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
   }
-  
-  // 辅助函数：使用Chrome侧边栏API导航到URL
+
+  // ヘルパー関数: Chrome サイドパネル API を使用して URL にナビゲート
   function navigateToUrl(url, sender, sendResponse, isNavigating = false) {
     console.log('Navigating to URL in side panel:', url, 'Is navigating:', isNavigating);
-    
-    // 向当前标签发送消息，表明即将在侧边栏打开页面
+
+    // 現在のタブにメッセージを送信し、サイドパネルでページを開こうとしていることを通知
     if (!isNavigating) {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs.length > 0) {
@@ -543,43 +543,43 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 console.log('Message sending failed (expected): ', chrome.runtime.lastError.message);
                 // We can still proceed as this error is often expected
               } else {
-                console.log('发送侧边栏预加载标记成功:', response);
+                console.log('サイドパネルプリロードマーク送信成功:', response);
               }
             });
           } catch (e) {
-            console.error('发送侧边栏预加载标记失败:', e);
+            console.error('サイドパネルプリロードマーク送信失敗:', e);
             // Continue with navigation even if message fails
           }
         }
       });
     }
-    
-    // 确保URL包含sidepanel_view标记，除非是侧边栏主页
+
+    // サイドパネルのホームページでなければ URL に sidepanel_view マークが含まれていることを確認
     if (!url.includes('sidepanel.html') && !url.includes('sidepanel_view=')) {
       url = url + (url.includes('?') ? '&' : '?') + 'sidepanel_view=true';
       console.log('Added sidepanel_view parameter to URL:', url);
     }
-    
-    // 首先将状态保存到Chrome存储中
-    chrome.storage.session.set({ 
+
+    // まず Chrome ストレージに状態を保存
+    chrome.storage.session.set({
       'sidepanel_view': true,
       'sidepanel_last_url': url,
       'sidepanel_timestamp': Date.now()
     }, () => {
-      console.log('已保存侧边栏状态到chrome.storage.session');
+      console.log('サイドパネルの状態を chrome.storage.session に保存しました');
     });
-    
+
     chrome.sidePanel.setOptions({
       path: url
     }).then(() => {
       console.log('Successfully opened URL in side panel:', url);
-      
-      // 获取最新的历史状态以更新导航按钮
+
+      // ナビゲーションボタン更新のため最新の履歴状態を取得
       chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
         if (result.sidePanelHistory && result.sidePanelCurrentIndex !== undefined) {
           const history = result.sidePanelHistory;
           const currentIndex = result.sidePanelCurrentIndex;
-          
+
           console.log('Current history state after navigation:', {
             historyLength: history.length,
             currentIndex: currentIndex,
@@ -587,8 +587,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             canGoForward: currentIndex < history.length - 1,
             history: history.map(u => u.substring(0, 30) + '...')
           });
-          
-          // 通知内容脚本更新导航状态 - 添加错误处理
+
+          // コンテンツスクリプトにナビゲーション状態の更新を通知 - エラーハンドリングを追加
           if (sender && sender.tab && sender.tab.id) {
             try {
               chrome.tabs.sendMessage(sender.tab.id, {
@@ -606,14 +606,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               console.error('Error sending navigation update:', e);
             }
           }
-          
-          // 在页面加载后向其发送侧边栏状态标记 
+
+          // ページ読み込み後にサイドパネル状態マークを送信
           setTimeout(() => {
-            // 获取当前侧边栏打开的标签页
+            // 現在サイドパネルで開いているタブを取得
             chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
               if (tabs && tabs.length > 0) {
                 try {
-                  // 尝试多次发送消息以确保接收 - 添加错误处理
+                  // 受信を確実にするため複数回メッセージ送信を試みる - エラーハンドリングを追加
                   for (let i = 0; i < 3; i++) {
                     setTimeout(() => {
                       chrome.tabs.sendMessage(tabs[0].id, {
@@ -625,21 +625,21 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                       }, (response) => {
                         // Handle potential errors with chrome.runtime.lastError
                         if (chrome.runtime.lastError) {
-                          console.log(`发送侧边栏标记失败 (尝试 ${i+1}): `, chrome.runtime.lastError.message);
+                          console.log(`サイドパネルマーク送信失敗 (試行 ${i+1}): `, chrome.runtime.lastError.message);
                         } else {
-                          console.log(`发送侧边栏标记成功 (尝试 ${i+1}):`, response);
+                          console.log(`サイドパネルマーク送信成功 (試行 ${i+1}):`, response);
                         }
                       });
-                    }, i * 1000); // 分散发送时间
+                    }, i * 1000); // 送信時間を分散
                   }
                 } catch (e) {
-                  console.error('发送侧边栏标记失败:', e);
+                  console.error('サイドパネルマーク送信失敗:', e);
                 }
               }
             });
-          }, 1500); // 更长的延迟以确保页面已加载
+          }, 1500); // ページ読み込みを待つため長めの遅延
         }
-        
+
         if (sendResponse) {
           sendResponse({ success: true });
         }
@@ -651,7 +651,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       }
     });
   }
-  
+
   switch (request.action) {
     case 'fetchBookmarks':
       chrome.bookmarks.getTree(async (bookmarkTreeNodes) => {
@@ -664,9 +664,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 resolve(tree);
               });
             });
-            
+
             const processedBookmarks = [];
-            
+
             function processBookmarkNode(node) {
               if (node.url) {
                 processedBookmarks.push(node);
@@ -675,15 +675,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 node.children.forEach(processBookmarkNode);
               }
             }
-            
+
             folders.forEach(folder => {
               processBookmarkNode(folder);
             });
-            
-            sendResponse({ 
+
+            sendResponse({
               bookmarks: bookmarkTreeNodes,
               processedBookmarks: processedBookmarks,
-              success: true 
+              success: true
             });
           } catch (error) {
             sendResponse({ error: error.message });
@@ -732,66 +732,66 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       toggleSidePanel();
       sendResponse({ success: true });
       return true;
-      
+
     case 'updateSidePanelHistory':
-      // 处理来自侧边栏内部导航的历史更新请求
+      // サイドパネル内部ナビゲーションからの履歴更新リクエストを処理
       console.log('Handling updateSidePanelHistory:', request.url, 'source:', request.source);
-      
-      // 获取当前历史记录状态
+
+      // 現在の履歴状態を取得
       chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
         let history = result.sidePanelHistory || [];
         let currentIndex = result.sidePanelCurrentIndex || -1;
-        
-        // 记录当前状态用于调试
+
+        // デバッグ用に現在の状態を記録
         console.log('Before in-page navigation update - History state:', {
           historyLength: history.length,
           currentIndex: currentIndex,
           history: history.length > 0 ? history.map(u => u.substring(0, 30) + '...') : []
         });
-        
-        // 处理初始情况
+
+        // 初期状態の処理
         if (history.length === 0) {
-          // 如果历史记录为空，添加主页作为第一个条目
+          // 履歴が空の場合、ホームページを最初のエントリとして追加
           history.push('src/sidepanel.html');
           currentIndex = 0;
         }
-        
-        // 计算新的索引位置
+
+        // 新しいインデックス位置を計算
         if (currentIndex < history.length - 1) {
-          // 如果在历史记录中间导航，则需要截断历史记录
+          // 履歴の途中でナビゲートしている場合は履歴を切り捨てる
           currentIndex++;
           history = history.slice(0, currentIndex);
         } else {
-          // 正常添加到历史记录末尾
+          // 通常通り履歴の末尾に追加
           currentIndex++;
         }
-        
-        // 添加新URL到历史记录
+
+        // 新しいURLを履歴に追加
         history.push(request.url);
-        
-        // 计算可以前进和后退的能力
+
+        // 前後へのナビゲート可否を計算
         const canGoBack = currentIndex > 0;
         const canGoForward = currentIndex < history.length - 1;
-        
+
         console.log('Updated history state for in-page navigation:', {
           historyLength: history.length,
           currentIndex: currentIndex,
           canGoBack: canGoBack,
           canGoForward: canGoForward,
-          history: history.map(u => u.substring(0, 30) + '...') 
+          history: history.map(u => u.substring(0, 30) + '...')
         });
-        
-        // 更新存储中的历史记录状态
+
+        // ストレージの履歴状態を更新
         chrome.storage.local.set({
           sidePanelHistory: history,
           sidePanelCurrentIndex: currentIndex
         }, () => {
-          // 向当前活动标签页发送更新消息，而不是所有标签页
+          // すべてのタブではなく現在のアクティブタブにのみ更新メッセージを送信
           chrome.tabs.query({active: true, currentWindow: true}, (tabs) => {
             if (tabs && tabs.length > 0) {
-              // 使用sendMessage的回调函数处理错误，而不是使用try-catch
+              // try-catch ではなく sendMessage のコールバックでエラーを処理
               chrome.tabs.sendMessage(
-                tabs[0].id, 
+                tabs[0].id,
                 {
                   action: 'updateNavigationState',
                   canGoBack: canGoBack,
@@ -802,7 +802,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 },
                 (response) => {
                   if (chrome.runtime.lastError) {
-                    // 记录错误但不抛出异常
+                    // エラーを記録するが例外はスローしない
                     console.log('Message delivery failed (expected for new tabs):', chrome.runtime.lastError.message);
                   } else if (response) {
                     console.log('Navigation state update delivered successfully');
@@ -811,7 +811,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               );
             }
           });
-          
+
           if (sendResponse) {
             sendResponse({
               success: true,
@@ -834,12 +834,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         return true;
       }
 
-      // 添加到正在打开的集合中
+      // 開いている最中のセットに追加
       openingTabs.add(request.url);
 
-      chrome.tabs.create({ 
+      chrome.tabs.create({
         url: request.url,
-        active: true 
+        active: true
       }, (tab) => {
         if (chrome.runtime.lastError) {
           console.error('Failed to create tab:', chrome.runtime.lastError);
@@ -849,7 +849,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           sendResponse({ success: true, tabId: tab.id });
         }
 
-        // 设置延时移除URL
+        // URLの遅延削除を設定
         setTimeout(() => {
           openingTabs.delete(request.url);
         }, DEBOUNCE_TIME);
@@ -875,40 +875,40 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     case 'getBookmarkFolder':
       chrome.bookmarks.get(request.folderId, (folder) => {
         if (chrome.runtime.lastError) {
-          sendResponse({ 
-            success: false, 
-            error: chrome.runtime.lastError.message 
+          sendResponse({
+            success: false,
+            error: chrome.runtime.lastError.message
           });
           return;
         }
-        
-        // 如果是文件夹，获取其子项
+
+        // フォルダの場合、その子項目を取得
         if (!folder[0].url) {
           chrome.bookmarks.getChildren(request.folderId, (children) => {
             if (chrome.runtime.lastError) {
-              sendResponse({ 
-                success: true, 
+              sendResponse({
+                success: true,
                 folder: folder[0],
-                error: chrome.runtime.lastError.message 
+                error: chrome.runtime.lastError.message
               });
             } else {
-              sendResponse({ 
-                success: true, 
+              sendResponse({
+                success: true,
                 folder: folder[0],
-                children: children 
+                children: children
               });
             }
           });
-          return true; // 保持消息通道开放以进行异步响应
+          return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
         } else {
-          // 如果是书签，直接返回
-          sendResponse({ 
-            success: true, 
-            folder: folder[0] 
+          // ブックマークの場合、そのまま返す
+          sendResponse({
+            success: true,
+            folder: folder[0]
           });
         }
       });
-      return true; // 保持消息通道开放以进行异步响应
+      return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
 
     case 'checkSidePanelStatus':
       sendResponse({ isOpen: sidePanelState.isOpen });
@@ -954,21 +954,21 @@ function handleOpenMultipleTabsAndGroup(request, sendResponse) {
             }
           });
         } else {
-          sendResponse({ success: true, warning: 'tabGroups API 不可用，无法设置组名和颜色' });
+          sendResponse({ success: true, warning: 'tabGroups API は利用不可のため、グループ名と色を設定できません' });
         }
       });
     } else {
-      sendResponse({ success: true, message: 'URL 数量不大于 1，直接打开标签页，不创建标签组' });
+      sendResponse({ success: true, message: 'URL の数が 1 以下のため、タブをそのまま開きタブグループは作成しません' });
     }
   });
 }
 
-// 在打开和关闭侧边栏时更新状态
+// サイドパネルの開閉時に状態を更新
 let sidePanelState = { isOpen: false };
 
-// 修改打开侧边栏的代码
+// サイドパネルを開くコードを修正
 function toggleSidePanel() {
-  // 获取当前标签页
+  // 現在のタブを取得
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     if (!tabs || tabs.length === 0) {
       console.error("No active tabs found");
@@ -977,7 +977,7 @@ function toggleSidePanel() {
 
     const tabId = tabs[0].id;
 
-    // 如果侧边栏已经打开，则关闭它
+    // サイドパネルがすでに開いている場合は閉じる
     if (sidePanelState.isOpen) {
       chrome.sidePanel.setOptions({
         enabled: false
@@ -987,29 +987,29 @@ function toggleSidePanel() {
       return;
     }
 
-    // 尝试打开侧边栏
+    // サイドパネルを開こうとする
     chrome.sidePanel.setOptions({
       enabled: true,
       path: 'src/sidepanel.html'
     });
-    
-    // 打开侧边栏
+
+    // サイドパネルを開く
     chrome.sidePanel.open({
       tabId: tabId
     }).then(() => {
       console.log("Side panel opened successfully");
       sidePanelState.isOpen = true;
-      
-      // 将侧边栏状态保存到storage中，使其在不同页面间共享
+
+      // 異なるページ間で共有できるようサイドパネルの状態をストレージに保存
       chrome.storage.session.set({ 'sidepanel_active': true }, () => {
         if (chrome.runtime.lastError) {
-          console.error('保存侧边栏状态出错:', chrome.runtime.lastError);
+          console.error('サイドパネルの状態保存エラー:', chrome.runtime.lastError);
         } else {
-          console.log('侧边栏状态已保存到session storage');
+          console.log('サイドパネルの状態を session storage に保存しました');
         }
       });
-      
-      // 设置延迟，等待侧边栏加载完成后发送消息
+
+      // サイドパネルの読み込み完了を待ってからメッセージを送信するための遅延を設定
       setTimeout(() => {
         try {
           chrome.tabs.sendMessage(tabId, {
@@ -1018,14 +1018,14 @@ function toggleSidePanel() {
           }, (response) => {
             // Handle potential errors with chrome.runtime.lastError
             if (chrome.runtime.lastError) {
-              console.log('侧边栏打开标记发送失败 (expected):', chrome.runtime.lastError.message);
+              console.log('サイドパネル開封マーク送信失敗 (expected):', chrome.runtime.lastError.message);
               // This error is expected if content script is not ready, we can ignore it
             } else {
-              console.log('侧边栏打开标记发送成功:', response);
+              console.log('サイドパネル開封マーク送信成功:', response);
             }
           });
         } catch (e) {
-          console.error('发送侧边栏打开标记失败:', e);
+          console.error('サイドパネル開封マーク送信失敗:', e);
           // Continue even if message fails - this doesn't affect functionality
         }
       }, 1000);
@@ -1035,24 +1035,23 @@ function toggleSidePanel() {
   });
 }
 
-// 修改命令监听器使用切换功能
+// コマンドリスナーをトグル機能を使用するよう修正
 chrome.commands.onCommand.addListener((command) => {
   console.log(`Command received: ${command}`);
-  
+
   if (command === "open_side_panel") {
     console.log("Toggling side panel with shortcut");
     toggleSidePanel();
   }
 });
 
-// 添加扩展图标点击事件处理
+// 拡張機能アイコンクリックイベントのハンドラーを追加
 chrome.action.onClicked.addListener((tab) => {
   console.log("Extension icon clicked");
-  // 点击扩展图标时切换侧边栏
+  // 拡張機能アイコンをクリックしたときにサイドパネルをトグル
   toggleSidePanel();
 });
 
-// 在 background.js 顶部添加这些变量
+// background.js の先頭にこれらの変数を追加
 let lastOpenedUrl = '';
 let lastOpenTime = 0;
-
