@@ -107,7 +107,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       // 現在の履歴状態を取得
       chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
         let history = result.sidePanelHistory || [];
-        let currentIndex = result.sidePanelCurrentIndex || -1;
+        let currentIndex = result.sidePanelCurrentIndex ?? -1;
 
         console.log('Current history before home navigation:', {
           historyLength: history.length,
@@ -351,7 +351,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     // 現在の履歴状態を取得
     chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
       let history = result.sidePanelHistory || [];
-      let currentIndex = result.sidePanelCurrentIndex || -1;
+      let currentIndex = result.sidePanelCurrentIndex ?? -1;
 
       // デバッグ用に現在の状態を記録
       console.log('Before update - History state:', {
@@ -458,7 +458,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       // 現在の履歴状態を取得
       chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
         let history = result.sidePanelHistory || [];
-        let currentIndex = result.sidePanelCurrentIndex || -1;
+        let currentIndex = result.sidePanelCurrentIndex ?? -1;
 
         // デバッグ用に現在の状態を記録
         console.log('Before update (direct URL) - History state:', {
@@ -740,7 +740,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       // 現在の履歴状態を取得
       chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], (result) => {
         let history = result.sidePanelHistory || [];
-        let currentIndex = result.sidePanelCurrentIndex || -1;
+        let currentIndex = result.sidePanelCurrentIndex ?? -1;
 
         // デバッグ用に現在の状態を記録
         console.log('Before in-page navigation update - History state:', {

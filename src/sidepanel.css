@@ -1,38 +1,38 @@
-/* 针对 Side Panel 的特定样式 */
+/* サイドパネル専用スタイル */
 @media (max-width: 480px) {
-  /* 调整侧边栏宽度 */
+  /* サイドバー幅を調整 */
   #sidebar-container {
     width: 100%;
   }
 
-  /* 调整搜索框布局 */
+  /* 検索ボックスレイアウトを調整 */
   .search-container {
     width: 100%;
   }
 
 
 
-  /* 调整 placeholder 样式，防止影响高度 */
+  /* placeholderスタイルを調整（高さへの影響を防ぐ） */
   .search-input::placeholder {
-    line-height: 21px; /* 确保 placeholder 文本不会导致额外高度 */
-    white-space: nowrap; /* 防止 placeholder 换行 */
-    text-overflow: ellipsis; /* 超出部分显示省略号 */
+    line-height: 21px; /* placeholderテキストが余分な高さを引き起こさないよう確保 */
+    white-space: nowrap; /* placeholderの折り返しを防ぐ */
+    text-overflow: ellipsis; /* はみ出した部分を省略記号で表示 */
     overflow: hidden;
   }
 
-  /* 调整书签卡片布局 */
+  /* ブックマークカードレイアウトを調整 */
   .bookmarks-container {
     grid-template-columns: 1fr;
   }
 
-  /* 隐藏一些次要元素 */
+  /* 一部の補助要素を非表示 */
   .theme-toggle,
   #toggle-sidebar {
     display: none !important;
   }
 }
 
-/* Side Panel 特定的样式类 */
+/* サイドパネル専用スタイルクラス */
 .is-sidepanel {
   width: 100%;
   max-width: 100%;
@@ -57,12 +57,12 @@
     overflow: hidden;
 }
 
-/* 当在侧边栏模式时显示内容 */
+/* サイドパネルモード時にコンテンツを表示 */
 .is-sidepanel .side-panel-content {
     display: block;
 }
 
-/* 针对 Side Panel 中的 iframe 样式 */
+/* サイドパネル内のiframeスタイル */
 .quick-link-iframe {
   display: none;
   width: 100%;
@@ -102,7 +102,7 @@
   color: #666;
 }
 
-/* 调整 Side Panel 中的主容器样式 */
+/* サイドパネル内のメインコンテナスタイルを調整 */
 .is-sidepanel main {
   position: relative;
   height: 100vh;
@@ -143,13 +143,13 @@
   }
 }
 
-/* 为暗色主题设置不同的加载指示器样式 */
+/* ダークテーマ用の異なるローディングインジケータースタイルを設定 */
 [data-theme="dark"] .loading-spinner {
   border-color: rgba(255, 255, 255, 0.1);
   border-top-color: #60a5fa;
 }
 
-/* 替代位置选项 - 可以将这些类添加到loading-indicator元素上来改变位置 */
+/* 代替位置オプション - loading-indicator要素にこれらのクラスを追加して位置を変更可能 */
 
 /* 1. 页面中心 (适合全屏加载) */
 .loading-indicator.center {
@@ -174,7 +174,7 @@
   right: 15px;
 }
 
-/* 4. 导航栏旁 (适合侧边栏有明确导航区域时) */
+/* 4. ナビゲーションバー横（サイドバーに明確なナビゲーションエリアがある場合に適合） */
 .loading-indicator.nav-adjacent {
   top: 55px;
   right: 15px;
@@ -202,17 +202,17 @@
   background: #f5f5f5;
 }
 
-/* 侧边栏模式下的样式调整 - 增强选择器优先级 */
+/* サイドパネルモード下のスタイル調整 - セレクター優先度を強化 */
 body.is-sidepanel footer,
 .is-sidepanel footer,
 body[class*="is-sidepanel"] footer,
 #sidebar-container.is-sidepanel ~ footer,
 footer[data-sidepanel-hidden="true"] {
-  display: none !important; /* 确保页脚在侧边栏模式下隐藏 */
+  display: none !important; /* サイドパネルモード下でフッターが非表示になることを確保 */
   visibility: hidden !important; /* 双重保险 */
-  height: 0 !important; /* 确保不占用空间 */
+  height: 0 !important; /* スペースを占有しないことを確保 */
   overflow: hidden !important; /* 防止内容溢出 */
-  opacity: 0 !important; /* 确保不可见 */
+  opacity: 0 !important; /* 不可視であることを確保 */
   pointer-events: none !important; /* 禁用交互 */
 }
 
@@ -228,7 +228,7 @@ body.force-hide-footer footer {
 
 /* 其他侧边栏样式保持不变 */
 body.is-sidepanel .default-folders-tabs {
-  bottom: 20px !important; /* 调整默认文件夹切换区域位置 */
+  bottom: 20px !important; /* デフォルトフォルダー切替エリアの位置を調整 */
 }
 
 body.is-sidepanel main {
@@ -237,20 +237,20 @@ body.is-sidepanel main {
   overflow-y: auto;
 }
 
-/* 侧边栏模式下的容器调整 */
+/* サイドパネルモード下のコンテナ調整 */
 #sidebar-container.is-sidepanel {
   height: 100vh;
   overflow: hidden;
 }
 
-/* 侧边栏模式下的书签容器调整 */
+/* サイドパネルモード下のブックマークコンテナ調整 */
 body.is-sidepanel .bookmarks-container {
   margin-bottom: 60px; /* 为底部导航留出空间 */
-  width: 100% !important; /* 确保在侧边栏模式下宽度为100% */
-  max-width: 100% !important; /* 防止其他样式覆盖 */
+  width: 100% !important; /* サイドパネルモード下で幅が100%になることを確保 */
+  max-width: 100% !important; /* 他のスタイルによる上書きを防止 */
 }
 
-/* 确保侧边栏模式下的主容器也是100%宽度 */
+/* サイドパネルモード下のメインコンテナも100%幅であることを確保 */
 body.is-sidepanel main {
   padding: 1rem !important;
   height: 100vh;
@@ -258,7 +258,7 @@ body.is-sidepanel main {
   width: 100% !important;
 }
 
-/* 确保侧边栏模式下的书签列表也是100%宽度 */
+/* サイドパネルモード下のブックマークリストも100%幅であることを確保 */
 body.is-sidepanel #bookmarks-list {
   width: 100% !important;
   max-width: 100% !important;
@@ -280,7 +280,7 @@ body.is-sidepanel .default-folders-tabs {
   align-items: center !important;
 }
 
-/* 确保在侧边栏模式下的 tabs-container 样式正确 */
+/* サイドパネルモード下のtabs-containerスタイルが正しいことを確保 */
 body.is-sidepanel .tabs-container {
   display: flex !important;
   flex-direction: row !important;
@@ -296,7 +296,7 @@ body.is-sidepanel .tabs-container {
   background: rgba(28, 28, 28, 0.9) !important;
 }
 
-/* 确保在侧边栏模式下的提示文本正确显示 */
+/* サイドパネルモード下のツールチップテキストが正しく表示されることを確保 */
 body.is-sidepanel .folder-tab::after {
   bottom: 100% !important;
   left: 50% !important;
@@ -304,7 +304,7 @@ body.is-sidepanel .folder-tab::after {
   margin-bottom: 8px !important;
 }
 
-/* 调整书签容器底部边距，为 default-folders-tabs 留出空间 */
+/* ブックマークコンテナの下マージンを調整し、default-folders-tabsのスペースを確保 */
 body.is-sidepanel .bookmarks-container {
   margin-bottom: 80px !important;
 }
@@ -408,7 +408,7 @@ body.is-sidepanel .bookmarks-container {
   line-height: 12px;
 }
 
-/* 当导航栏处于紧凑模式时，调整iframe位置 */
+/* ナビゲーションバーがコンパクトモード時にiframeの位置を調整 */
 body.nav-compact-mode .side-panel-iframe {
   margin-top: 4px;
 }
@@ -441,12 +441,12 @@ body.nav-compact-mode .side-panel-iframe {
   }
 }
 
-/* 优化侧边栏导航样式，确保不遮挡网站内容 */
+/* サイドバーナビゲーションスタイルを最適化し、サイトコンテンツを遮らないよう確保 */
 .sidepanel-nav-bar {
   height: 32px !important;
   background-color: rgba(248, 249, 250, 0.95) !important; /* 半透明背景 */
   box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;
-  backdrop-filter: blur(5px); /* 添加模糊效果增强可读性 */
+  backdrop-filter: blur(5px); /* ぼかし効果を追加して可読性を向上 */
   transition: transform 0.3s ease, opacity 0.3s ease !important;
 }
 
@@ -459,7 +459,7 @@ body.nav-compact-mode .side-panel-iframe {
   transform: translateY(0) !important;
 }
 
-/* 当导航栏处于紧凑模式时，调整页面内容位置 */
+/* ナビゲーションバーがコンパクトモード時にページコンテンツの位置を調整 */
 body.nav-compact-mode {
   margin-top: 4px !important;
 } 

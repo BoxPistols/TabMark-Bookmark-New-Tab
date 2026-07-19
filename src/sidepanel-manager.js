@@ -33,6 +33,9 @@ class SidePanelManager {
           history: this.history,
           currentIndex: this.currentIndex
         });
+      } else if (message.action === "updateUrl") {
+        this.updateUrlBar(message.url);
+        this.addToHistory(message.url);
       }
       return true; // 非同期レスポンスのためメッセージチャンネルを開いたままにする
     });
@@ -118,14 +121,6 @@ class SidePanelManager {
   }
 
   initEventListeners() {
-    // メッセージを監視
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      if (message.action === "updateUrl") {
-        this.updateUrlBar(message.url);
-        this.addToHistory(message.url);
-      }
-    });
-
     // iframeからのメッセージを処理するためwindow messageイベントを監視
     window.addEventListener('message', (event) => {
       console.log('[SidePanelManager] Received message from iframe:', event.data);
@@ -345,10 +340,8 @@ class SidePanelManager {
 
         // ストレージの履歴状態を更新
         chrome.storage.local.set({
-          sidePanelNavData: {
-            history: this.history,
-            currentIndex: this.currentIndex
-          }
+          sidePanelHistory: this.history,
+          sidePanelCurrentIndex: this.currentIndex
         });
 
         // iframeにメッセージを送信してナビゲーションバーの状態を更新
@@ -392,10 +385,8 @@ class SidePanelManager {
 
         // ストレージの履歴状態を更新
         chrome.storage.local.set({
-          sidePanelNavData: {
-            history: this.history,
-            currentIndex: this.currentIndex
-          }
+          sidePanelHistory: this.history,
+          sidePanelCurrentIndex: this.currentIndex
         });
 
         // iframeにメッセージを送信してナビゲーションバーの状態を更新
@@ -502,10 +493,8 @@ class SidePanelManager {
 
     // iframeのナビゲーションバーで使用するため履歴をローカルストレージに保存
     chrome.storage.local.set({
-      sidePanelNavData: {
-        history: this.history,
-        currentIndex: this.currentIndex
-      }
+      sidePanelHistory: this.history,
+      sidePanelCurrentIndex: this.currentIndex
     });
 
     // iframeが存在する場合、iframeにメッセージを送信してナビゲーションバーの状態を更新
@@ -534,10 +523,8 @@ class SidePanelManager {
 
     // 履歴状態をローカルストレージに保存
     chrome.storage.local.set({
-      sidePanelNavData: {
-        history: this.history,
-        currentIndex: this.currentIndex
-      }
+      sidePanelHistory: this.history,
+      sidePanelCurrentIndex: this.currentIndex
     }, () => {
       console.log('[SidePanelManager] Saved navigation state to storage:',
                   {history: this.history, currentIndex: this.currentIndex});

@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
 class WallpaperManager {
     constructor() {
         // まず必要なプロパティをすべて初期化する
-        this.wallpaperOptions = document.querySelectorAll('.wallpaper-option');
         this.uploadInput = document.getElementById('upload-wallpaper');
         this.mainElement = document.querySelector('main');
 

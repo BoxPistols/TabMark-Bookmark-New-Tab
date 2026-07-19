@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 在文件顶部添加 */
+/* ファイル先頭に追加 */
 html.loading-wallpaper {
   background: none !important;
 }
@@ -21,26 +21,26 @@ main {
   background-color: transparent !important;
 }
 
-/* 修改现有的背景渐变类，增加特异性 */
+/* 既存の背景グラデーションクラスを変更し、特異性を高める */
 html:not(.loading-wallpaper)[class*="gradient-background"] {
   transition: background 0.3s ease-out;
   z-index: 1;
 }
 
-/* 确保主容器的背景样式优先级 */
+/* メインコンテナの背景スタイル優先度を確保 */
 main.flex-1 {
   background-color: transparent !important;
   z-index: 1;
 }
 
-/* 侧边栏 logo 和标题样式 */
+/* サイドバーのロゴとタイトルスタイル */
 #sidebar-logo {
     display: flex;
     align-items: center;
     justify-content: center;
     align-items: center;
     margin: 1rem auto 3rem 0.5rem;
-    gap: 0.5rem; /* 调整 logo 和文字之间的间距 */
+    gap: 0.5rem; /* ロゴとテキスト間のスペースを調整 */
 }
 
 #logo-image {
@@ -49,17 +49,17 @@ main.flex-1 {
 }
 #logo-title {
     font-size: 26px;
-    /* 调整字体大小 */
+    /* フォントサイズを調整 */
     font-weight: bold;
     color: #333;
-    /* 调整文字颜色 */
+    /* テキスト色を調整 */
 }
-/* 确保原有的侧边栏内容样式不受影响 */
+/* 既存サイドバーコンテンツのスタイルに影響しないよう確保 */
 #categories-list {
-    /* 保留原有的类别列表样式 */
+    /* 既存カテゴリリストのスタイルを維持 */
 }
 
-/* 其他原有的样式 */
+/* その他の既存スタイル */
 /* ... */
 
 .folder-name {
@@ -115,17 +115,17 @@ main.flex-1 {
 
 
 
-/* 暗色模式样式 */
+/* ダークモードスタイル */
 [data-theme="dark"] {
   color-scheme: dark;
 }
 
-/* 暗黑模式下的背景渐变类 */
+/* ダークモード下の背景グラデーションクラス */
 [data-theme="dark"] html[class*="gradient-background"] {
   background: transparent !important;
 }
 
-/* 暗黑模式下的背景样式优先级顺序 */
+/* ダークモード下の背景スタイル優先順位 */
 [data-theme="dark"] body:not(.has-wallpaper) {
   background-color: #1c1c1c;
 }
@@ -143,7 +143,7 @@ main.flex-1 {
   background-attachment: fixed !important;
 }
 
-/* 暗黑模式下的壁纸容器样式 */
+/* ダークモード下の壁紙コンテナスタイル */
 [data-theme="dark"] .wallpaper-option {
   border: 2px solid #404040;
   background-color: #242424;
@@ -436,7 +436,7 @@ main.flex-1 {
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .wallpaper-option {
   border-color: #404040;
 }
@@ -520,7 +520,7 @@ main {
   margin-right: 4px;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .wallpaper-actions button,
 [data-theme="dark"] .wallpaper-actions label {
   background-color: #404040;
@@ -575,14 +575,14 @@ main {
   display: none;
 }
 
-/* Material Icons 字体声明 */
+/* Material Icons フォント定義 */
 
 
 .material-icons {
   font-family: 'Material Icons';
   font-weight: normal;
   font-style: normal;
-  font-size: 18px;  /* 统一图标大小 */
+  font-size: 18px;  /* アイコンサイズを統一 */
   line-height: 1;
   letter-spacing: normal;
   text-transform: none;
@@ -595,30 +595,30 @@ main {
   text-rendering: optimizeLegibility;
 }
 
-/* 暗黑模式下的背景渐变类 */
+/* ダークモード下の背景グラデーションクラス */
 [data-theme="dark"] html[class*="gradient-background"] {
-  background: transparent !important;  /* 移除 html 的背景，让 body 的背景显示 */
+  background: transparent !important;  /* htmlの背景を削除し、bodyの背景を表示 */
 }
 
-/* 暗黑模式下确保 body 背景色优先级 */
+/* ダークモード下でbody背景色優先度を確保 */
 [data-theme="dark"] body {
   background-color: #1c1c1c !important;
 }
 
-/* 当有壁纸时，移除暗色背景 */
+/* 壁紙がある場合、ダーク背景を除去 */
 [data-theme="dark"] body.has-wallpaper {
   background-color: transparent !important;
 }
 
-/* 暗黑模式下的壁纸容器样式 */
+/* ダークモード下の壁紙コンテナスタイル */
 [data-theme="dark"] .wallpaper-option {
   border: 2px solid #404040;
   background-color: #242424;
 }
 
-/* 暗黑模式下的背景颜色选项样式 */
+/* ダークモード下の背景色オプションスタイル */
 [data-theme="dark"] .settings-bg-option {
-  opacity: 0.8;  /* 降低亮色背景的不透明度 */
+  opacity: 0.8;  /* 明るい背景の不透明度を下げる */
 }
 
 [data-theme="dark"] .settings-bg-option.active {
@@ -662,7 +662,7 @@ main {
     background: #888;
 }
 
-/* 设置区域小标题样式 */
+/* 設定エリアの小見出しスタイル */
 .settings-section-title {
     font-size: 14px;
     font-weight: 600;
@@ -671,12 +671,12 @@ main {
     margin-top: 12px;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .settings-section-title {
     color: #e5e7eb;
 }
 
-/* 修改标识样式 */
+/* バッジスタイルを変更 */
 .uploaded-wallpaper-badge {
     position: absolute;
     top: 4px;
@@ -690,13 +690,13 @@ main {
     backdrop-filter: blur(2px);
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .uploaded-wallpaper-badge {
     background-color: rgba(229, 231, 235, 0.85);
     color: #1f2937;
 }
 
-/* 确保壁纸选项可以正确显示标识 */
+/* 壁紙オプションがバッジを正しく表示できるよう確保 */
 .wallpaper-option {
     position: relative;
     overflow: visible;
@@ -704,9 +704,9 @@ main {
 
 [data-theme="dark"] .about-description {
   color: #e5e7eb;
-  /* 使用较亮的颜色以提高在暗色背景下的可读性 */
+  /* ダーク背景での視認性向上のため明るい色を使用 */
 }
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .about-link {
   background-color: #2d2d2d;
   color: #e5e7eb;
@@ -719,10 +719,10 @@ main {
 }
 [data-theme="dark"] .settings-sidebar {
   background-color: #1c1c1c;
-  box-shadow: -1px 0 5px rgba(0, 0, 0, 0.05); /* 减轻阴影 */
-  border-left: 1px solid #404040; /* 添加左边框 */
+  box-shadow: -1px 0 5px rgba(0, 0, 0, 0.05); /* シャドウを軽減 */
+  border-left: 1px solid #404040; /* 左ボーダーを追加 */
 }
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .official-website a {
   color: #e5e7eb;
 }
@@ -734,37 +734,37 @@ main {
 [data-theme="dark"] .official-website a:hover {
   color: #60a5fa;
 }
-/* 添加到您的 styles.css 文件中 */
+/* styles.cssファイルに追加 */
 [data-theme="dark"] #theme-toggle-btn {
   background: #404040;
   border-color: #404040;
   padding: 8px;
-  /* 添加内边距 */
+  /* パディングを追加 */
   border-radius: 8px;
-  /* 添加圆角 */
+  /* 角丸を追加 */
   transition: background-color 0.2s;
-  /* 添加过渡效果 */
+  /* トランジション効果を追加 */
 }
 
 [data-theme="dark"] #theme-toggle-btn:hover {
   background-color: #404040;
-  /* hover 时的背景色 */
+  /* ホバー時の背景色 */
 }
 
-/* 确保图标在 hover 时颜色变化 */
+/* ホバー時にアイコンの色が変わることを確保 */
 [data-theme="dark"] #theme-toggle-btn:hover svg {
   fill: #242424;
-  /* hover 时图标颜色变深 */
+  /* ホバー時にアイコンが暗くなる */
 }
-/* 暗色模式下的样式 */
+/* ダークモード下のスタイル */
 [data-theme="dark"] #theme-toggle-btn svg {
   fill: #ffffff;
-  /* 暗色模式下的默认颜色 */
+  /* ダークモード下のデフォルト色 */
 }
 
 [data-theme="dark"] #theme-toggle-btn:hover svg {
   fill: #1c1c1c;
-  /* 暗色模式下 hover 时的颜色 */
+  /* ダークモード下でのホバー時の色 */
 }
 .bookmark-cleanup-actions {
   margin-top: 20px;
@@ -791,7 +791,7 @@ main {
   font-size: 20px;
 }
 
-/* 系统主题自动切换相关样式 */
+/* システムテーマ自動切替関連スタイル */
 @media (prefers-color-scheme: dark) {
   html[data-theme="auto"] {
     background-color: #1c1c1c;
@@ -807,7 +807,7 @@ main {
     border-color: #404040;
   }
 
-  /* 继承现有的暗色模式样式 */
+  /* 既存のダークモードスタイルを継承 */
   html[data-theme="auto"] .search-input,
   html[data-theme="auto"] .search-form,
   html[data-theme="auto"] .search-suggestions {
@@ -820,9 +820,9 @@ main {
     color: #e0e0e0;
   }
 
-  /* 继承其他暗色模式样式 */
+  /* その他のダークモードスタイルを継承 */
   html[data-theme="auto"] [class*="dark-mode-style"] {
-    /* 应用对应的暗色模式样式 */
+    /* 対応するダークモードスタイルを適用 */
   }
 }
 
@@ -836,13 +836,21 @@ main {
     color: #333333;
   }
 
-  /* 继承其他亮色模式样式 */
+  /* その他のライトモードスタイルを継承 */
   html[data-theme="auto"] [class*="light-mode-style"] {
-    /* 应用对应的亮色模式样式 */
+    /* 対応するライトモードスタイルを適用 */
   }
 }
 
-/* 布局设置页面样式 */
+/* スライダー行グリッド — ラベル幅を統一 */
+.slider-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* レイアウト設定ページスタイル */
 .layout-settings-container {
   padding: 1.5rem;
   background: #ffffff;
@@ -925,7 +933,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   color: #10b981;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .layout-settings-container {
   background: #1f2937;
 }
@@ -959,13 +967,13 @@ input[type="range"]::-webkit-slider-thumb:hover {
   color: #9ca3af;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .floating-width-settings {
   background: #1f2937;
   color: #e5e7eb;
 }
 
-/* 当显示浮动卡片时移除模糊效果 */
+/* フローティングカード表示時のブラー効果を除去 */
 .settings-modal-content.no-blur {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -974,7 +982,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   transition: opacity 0.2s ease;
 }
 
-/* 设置模态框的基础样式 */
+/* モーダルの基本スタイル */
 .settings-modal {
   display: none;
   position: fixed;
@@ -998,20 +1006,20 @@ input[type="range"]::-webkit-slider-thumb:hover {
   transition: all 0.3s ease;
 }
 
-/* 当显示浮动卡片时的样式 */
+/* フローティングカード表示時のスタイル */
 .settings-modal-content.no-blur {
   background-color: transparent !important;
   transition: all 0.3s ease;
 }
 
-/* 当显示浮动卡片时，其他内容的样式 */
+/* フローティングカード表示時の他のコンテンツスタイル */
 .settings-modal-content.no-blur > *:not(#floating-width-settings) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
 
-/* 搜索引擎对话框暗色模式样式 */
+/* 検索エンジンダイアログのダークモードスタイル */
 [data-theme="dark"] .modal .modal-content {
   background-color: #242424;
   border-color: #404040;
@@ -1065,7 +1073,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   color: #ffffff;
 }
 
-/* 暗色模式下的滚动条样式 */
+/* ダークモード下のスクロールバースタイル */
 [data-theme="dark"] .modal .modal-content::-webkit-scrollbar-track {
   background: #333333;
 }
@@ -1075,13 +1083,13 @@ input[type="range"]::-webkit-slider-thumb:hover {
   border: 2px solid #333333;
 }
 
-/* 暗色模式下的加载动画样式 */
+/* ダークモード下のローディングアニメーションスタイル */
 [data-theme="dark"] .icon-loading-spinner {
   border-color: #404040;
   border-top-color: #10b981;
 }
 
-/* 暗色模式下的复选框样式 */
+/* ダークモード下のチェックボックススタイル */
 [data-theme="dark"] .custom-checkbox input:checked + .checkmark {
   background-color: #10b981;
   border-color: #10b981;
@@ -1096,7 +1104,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   background-color: #333333;
 }
 
-/* 暗色模式下的删除按钮样式 */
+/* ダークモード下の削除ボタンスタイル */
 [data-theme="dark"] .delete-custom-engine {
   color: #e5e7eb;
 }
@@ -1106,14 +1114,14 @@ input[type="range"]::-webkit-slider-thumb:hover {
   background-color: rgba(239, 68, 68, 0.1);
 }
 
-/* 关闭按钮暗色模式样式 */
+/* 閉じるボタンのダークモードスタイル */
 [data-theme="dark"] .close-button.settings-modal-close {
-  color: #9ca3af;  /* 默认颜色 */
-  background-color: #242424;  /* 与模态框背景色相同 */
+  color: #9ca3af;  /* デフォルト色 */
+  background-color: #242424;  /* モーダルの背景色と同じ */
 }
 
 [data-theme="dark"] .close-button.settings-modal-close:hover {
-  color: #e5e7eb;  /* 悬停时颜色变亮 */
+  color: #e5e7eb;  /* ホバー時に色を明るく */
 }
 
 [data-theme="dark"] .close-button.settings-modal-close:focus {
@@ -1121,13 +1129,13 @@ input[type="range"]::-webkit-slider-thumb:hover {
   outline: none;
 }
 
-/* 确保暗色模式下关闭按钮的背景色与模态框一致 */
+/* ダークモード下で閉じるボタンの背景色をモーダルと統一 */
 [data-theme="dark"] .modal .close-button.settings-modal-close {
   background-color: #242424;
   border-color: #404040;
 }
 
-/* 搜索引擎下拉框暗色模式样式 */
+/* 検索エンジンドロップダウンのダークモードスタイル */
 [data-theme="dark"] .search-engine-dropdown {
   background-color: #242424;
   border-color: #404040;
@@ -1150,7 +1158,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   color: #e5e7eb;
 }
 
-/* 添加搜索引擎按钮的暗色模式 */
+/* 検索エンジン追加ボタンのダークモード */
 [data-theme="dark"] .add-engine {
   color: #9ca3af;
   border-color: #404040;
@@ -1163,24 +1171,24 @@ input[type="range"]::-webkit-slider-thumb:hover {
   color: #e5e7eb;
 }
 
-/* 下拉框分隔线暗色模式 */
+/* ドロップダウン区切り線のダークモード */
 [data-theme="dark"] .search-engine-dropdown .divider {
   border-color: #404040;
 }
 
-/* 下拉框图标暗色模式 */
+/* ドロップダウンアイコンのダークモード */
 [data-theme="dark"] .search-engine-option-icon {
   background-color: #ffffff;
   padding: 2px;
   border-radius: 4px;
 }
 
-/* 确保图标在暗色模式下有更好的可见度 */
+/* ダークモード下でアイコンの視認性を向上 */
 [data-theme="dark"] .material-icons {
   color: #e5e7eb;
 }
 
-/* 全局滚动条样式 */
+/* グローバルスクロールバースタイル */
 .global-range-slider {
   position: fixed;
   display: none;
@@ -1203,7 +1211,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.2);
 }
 
-/* 全局滚动条样式 */
+/* グローバルスクロールバースタイル */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -1219,25 +1227,25 @@ input[type="range"]::-webkit-slider-thumb:hover {
   border-radius: 12px;
   border: none;
   transition: background-color 0.2s;
-  min-height: 60px;  /* 设置滚动条滑块的最小高度 */
-  max-height: 120px; /* 设置滚动条滑块的最大高度 */
+  min-height: 60px;  /* スクロールバーのサムの最小高さを設定 */
+  max-height: 120px; /* スクロールバーのサムの最大高さを設定 */
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(156, 163, 175, 0.8);
 }
 
-/* Firefox 全局滚动条样式 */
+/* Firefox グローバルスクロールバースタイル */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
 }
 
-/* 暗色模式全局滚动条样式 */
+/* ダークモードのグローバルスクロールバースタイル */
 [data-theme="dark"] ::-webkit-scrollbar-thumb {
   background-color: rgba(229, 231, 235, 0.2);
   min-height: 60px;
-  max-height: 120px; /* 确保暗色模式下也有相同的最大高度 */
+  max-height: 120px; /* ダークモード下でも同じ最大高さを確保 */
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
@@ -1249,12 +1257,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 
-/* 主题设置区域样式 */
+/* テーマ設定エリアスタイル */
 .theme-setting-section {
     margin-bottom: 20px;
 }
 
-/* 主题选择下拉菜单样式 */
+/* テーマ選択ドロップダウンメニュースタイル */
 .theme-select {
     width: 140px;
     padding: 8px 12px;
@@ -1265,11 +1273,11 @@ input[type="range"]::-webkit-slider-thumb:hover {
     background-color: #ffffff;
     cursor: pointer;
     transition: all 0.2s;
-    appearance: none; /* 移除默认的下拉箭头 */
+    appearance: none; /* デフォルトのドロップダウン矢印を削除 */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 8px center; /* 调整箭头位置 */
-    background-size: 16px; /* 调整箭头大小 */
+    background-position: right 8px center; /* 矢印の位置を調整 */
+    background-size: 16px; /* 矢印のサイズを調整 */
 }
 
 .theme-select:hover {
@@ -1282,7 +1290,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
 }
 
-/* 暗色模式下的箭头颜色 */
+/* ダークモード下の矢印の色 */
 [data-theme="dark"] .theme-select {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23E5E7EB'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     background-color: #404040;
@@ -1290,7 +1298,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
     color: #e5e7eb;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .settings-section-title {
     color: #e5e7eb;
 }
@@ -1309,45 +1317,45 @@ input[type="range"]::-webkit-slider-thumb:hover {
     border-color: #10b981;
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
 }
-/* 修改默认文件夹切换区域样式 */
+/* デフォルトフォルダー切替エリアのスタイルを変更 */
 .default-folders-tabs {
   position: fixed;
-  top: 40%;  /* 垂直居中 */
-  transform: translateY(-50%);  /* 垂直居中偏移 */
-  left: 16rem;  /* 与侧边栏宽度对应 */
-  padding: 8px 2px;  /* 调整内边距 */
-  display: none; /* 默认隐藏 */
-  flex-direction: column;  /* 改为垂直布局 */
+  top: 40%;  /* 垂直中央揃え */
+  transform: translateY(-50%);  /* 垂直中央揃えオフセット */
+  left: 16rem;  /* サイドバーの幅に対応 */
+  padding: 8px 2px;  /* パディングを調整 */
+  display: none; /* デフォルトで非表示 */
+  flex-direction: column;  /* 縦レイアウトに変更 */
   justify-content: center;
   z-index: 10;
-  transition: left 0.3s ease;  /* 修改过渡效果 */
-  background: rgba(255, 255, 255, 0.9);  /* 添加半透明背景 */
-  border-radius: 0 12px 12px 0;  /* 右侧圆角 */
+  transition: left 0.3s ease;  /* トランジション効果を変更 */
+  background: rgba(255, 255, 255, 0.9);  /* 半透明背景を追加 */
+  border-radius: 0 12px 12px 0;  /* 右側を丸く */
   box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.06),
-    0 2px 4px -2px rgb(0 0 0 / 0.06);  /* 添加阴影 */
+    0 2px 4px -2px rgb(0 0 0 / 0.06);  /* シャドウを追加 */
 }
 
-/* 显示类 */
+/* 表示クラス */
 .default-folders-tabs.show {
   display: flex;
 }
 
-/* 当侧边栏收起时调整位置 */
+/* サイドバー収縮時の位置調整 */
 body .default-folders-tabs.sidebar-collapsed {
   left: 0;
   border-radius: 0px 12px 12px 0px;
-    /* 右侧圆角 */
+    /* 右側を丸く */
 }
-/* 当侧边栏收起时调整位置 */
+/* サイドバー収縮時の位置調整 */
 body .default-folders-tabs.sidebar-expanded {
   display: none;
-  /* 右侧圆角 */
+  /* 右側を丸く */
 }
 
 /* 优化 tabs-container 样式 */
 .tabs-container {
   display: flex;
-  flex-direction: column;  /* 改为垂直布局 */
+  flex-direction: column;  /* 縦レイアウトに変更 */
   gap: 12px;
   justify-content: center;
   align-items: center;
@@ -1355,12 +1363,12 @@ body .default-folders-tabs.sidebar-expanded {
   border-radius: 12px;
 }
 
-/* 暗色模式适配 tabs-container */
+/* ダークモード対応 tabs-container */
 [data-theme="dark"] .default-folders-tabs {
   background: rgba(28, 28, 28, 0.9);
 }
 
-/* 点状分页符样式 */
+/* ドットページャースタイル */
 .folder-tab {
   width: 8px;
   height: 8px;
@@ -1372,19 +1380,19 @@ body .default-folders-tabs.sidebar-expanded {
   will-change: transform;
 }
 
-/* 文件夹名称提示基础样式 */
+/* フォルダー名ツールチップの基本スタイル */
 .folder-tab::after {
   content: attr(data-name);
   position: absolute;
-  left: 100%;  /* 改为显示在右侧 */
-  top: 50%;  /* 垂直居中 */
-  transform: translateY(-50%);  /* 垂直居中偏移 */
+  left: 100%;  /* 右側に表示するよう変更 */
+  top: 50%;  /* 垂直中央揃え */
+  transform: translateY(-50%);  /* 垂直中央揃えオフセット */
   padding: 4px 8px;
   color: white;
   border-radius: 4px;
   font-size: 12px;
   white-space: nowrap;
-  margin-left: 8px;  /* 添加左边距 */
+  margin-left: 8px;  /* 左マージンを追加 */
   z-index: 10;
   opacity: 0;
   pointer-events: none;
@@ -1392,14 +1400,14 @@ body .default-folders-tabs.sidebar-expanded {
   background-color: rgba(0, 0, 0, 0.8);
 }
 
-/* 响应式布局调整 */
+/* レスポンシブレイアウト調整 */
 @media (max-width: 1024px) {
   .default-folders-tabs {
-    display: none !important;  /* 在小屏幕上隐藏 */
+    display: none !important;  /* 小画面で非表示 */
   }
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .folder-tab {
   background-color: #4b5563;
 }
@@ -1410,18 +1418,18 @@ body .default-folders-tabs.sidebar-expanded {
 
 [data-theme="dark"] .folder-tab.active {
   background-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3); /* 暗色模式下调整光晕效果 */
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3); /* ダークモード下でのグロー効果を調整 */
 }
 
-/* 添加界面元素设置区域的样式 */
+/* UI要素設定エリアのスタイルを追加 */
 .interface-elements-settings {
   margin-top: 1rem;
-  max-height: 520px; /* 设置最大高度 */
-  overflow-y: auto; /* 添加竖向滚动条 */
-  padding-right: 12px; /* 为滚动条预留空间 */
+  max-height: 520px; /* 最大高さを設定 */
+  overflow-y: auto; /* 縦スクロールバーを追加 */
+  padding-right: 12px; /* スクロールバーのためのスペースを確保 */
 }
 
-/* 自定义滚动条样式 */
+/* カスタムスクロールバースタイル */
 .interface-elements-settings::-webkit-scrollbar {
   width: 8px;
 }
@@ -1440,7 +1448,7 @@ body .default-folders-tabs.sidebar-expanded {
   background: #a8a8a8;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .interface-elements-settings::-webkit-scrollbar-track {
   background: #2d2d2d;
 }
@@ -1453,7 +1461,7 @@ body .default-folders-tabs.sidebar-expanded {
   background: #5a5a5a;
 }
 
-/* 保持其他样式不变 */
+/* 他のスタイルを変更しない */
 .interface-elements-settings .setting-option {
   margin-bottom: 1rem;
   padding: 0.75rem;
@@ -1466,7 +1474,7 @@ body .default-folders-tabs.sidebar-expanded {
   background-color: #f0f0f0;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .interface-elements-settings .setting-option {
   background-color: #2d2d2d;
 }
@@ -1475,7 +1483,7 @@ body .default-folders-tabs.sidebar-expanded {
   background-color: #363636;
 }
 
-/* 搜索设置面板样式 */
+/* 検索設定パネルスタイル */
 .search-suggestions-settings {
   background: #f8f9fa;
   border-radius: 8px;
@@ -1490,7 +1498,7 @@ body .default-folders-tabs.sidebar-expanded {
   margin-bottom: 0;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .search-suggestions-settings {
   background: #2d2d2d;
 }
@@ -1501,16 +1509,16 @@ body .default-folders-tabs.sidebar-expanded {
   background-color: #404040;
 }
 
-/* 修改设置侧边栏样式，使其不使用遮罩 */
+/* 設定サイドバーをオーバーレイなしに変更 */
 .settings-sidebar {
   position: fixed;
   top: 0;
   right: -600px;
-  /* 增加初始位置宽度 */
+  /* 初期位置の幅を拡大 */
   width: 600px;
-  /* 增加到600px以适应长文本 */
+  /* 長いテキストに対応するため600pxに拡大 */
   max-width: 90%;
-  /* 确保在较小屏幕上不会太宽 */
+  /* 小さい画面で幅が広くなりすぎないよう確保 */
   height: 100%;
   background-color: #ffffff;
   box-shadow: -1px 0 5px rgba(0, 0, 0, 0.05);
@@ -1518,7 +1526,7 @@ body .default-folders-tabs.sidebar-expanded {
   overflow-y: auto;
   transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
-/* 添加平板设备的断点 */
+/* タブレット端末のブレークポイントを追加 */
 @media (max-width: 1024px) {
   .settings-sidebar {
     width: 80%;
@@ -1527,7 +1535,7 @@ body .default-folders-tabs.sidebar-expanded {
   }
 }
 
-/* 保持移动设备的设置 */
+/* モバイル端末の設定を維持 */
 @media (max-width: 768px) {
   .settings-sidebar {
     width: 100%;
@@ -1538,9 +1546,9 @@ body .default-folders-tabs.sidebar-expanded {
   right: 0;
 }
 
-/* 移除遮罩层样式 */
+/* オーバーレイレイヤーのスタイルを削除 */
 .settings-overlay {
-  display: none !important; /* 完全禁用遮罩层 */
+  display: none !important; /* オーバーレイを完全に無効化 */
 }
 
 .settings-sidebar-content {
@@ -1595,7 +1603,7 @@ body .default-folders-tabs.sidebar-expanded {
 
 }
 
-/* 响应式设计 */
+/* レスポンシブデザイン */
 @media (max-width: 768px) {
   .settings-sidebar {
     width: 100%;
@@ -1603,7 +1611,7 @@ body .default-folders-tabs.sidebar-expanded {
   }
 }
 
-/* 设置选项卡按钮样式 */
+/* 設定タブボタンスタイル */
 .settings-tab-button {
   text-align: left;
   padding: 10px 15px;
@@ -1628,7 +1636,7 @@ body .default-folders-tabs.sidebar-expanded {
   font-weight: 500;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .settings-sidebar-nav {
   border-right-color: #333333;
 }
@@ -1652,7 +1660,7 @@ body .default-folders-tabs.sidebar-expanded {
 [data-theme="dark"] .settings-sidebar-close:hover {
   color: #ffffff;
 }
-/* 响应式设计 - 在小屏幕上切换回上下结构 */
+/* レスポンシブデザイン - 小画面では上下構造に切り替え */
 @media (max-width: 768px) {
   .settings-sidebar .settings-layout {
     flex-direction: column;
@@ -1693,7 +1701,7 @@ body .default-folders-tabs.sidebar-expanded {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-/* 新增书签卡片高度设置样式 */
+/* ブックマークカードの高さ設定スタイルを新規追加 */
 #card-height-settings {
   margin-bottom: 24px;
   padding: 16px;
@@ -1707,7 +1715,7 @@ body .default-folders-tabs.sidebar-expanded {
   color: #e5e7eb;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] #container-width-settings {
   background: #2d2d2d;
 }
@@ -1719,7 +1727,7 @@ body .default-folders-tabs.sidebar-expanded {
   margin-bottom: 1rem;
 }
 
-/* 赞赏页面样式 */
+/* サポートページスタイル */
 .donate-description {
   font-size: 14px;
   line-height: 1.6;
@@ -1809,7 +1817,7 @@ body .default-folders-tabs.sidebar-expanded {
   color: #10b981;
 }
 
-/* 保留原有的donate-list-link样式用于兼容性 */
+/* 互換性のためdonate-list-linkスタイルを維持 */
 .donate-list-link {
   display: block;
   margin-top: 10px;
@@ -1820,7 +1828,7 @@ body .default-folders-tabs.sidebar-expanded {
   cursor: pointer;
   pointer-events: auto;
   position: relative;
-  z-index: 1005; /* 确保链接的z-index高于侧边栏 */
+  z-index: 1005; /* リンクのz-indexがサイドバーより高いことを確保 */
 }
 
 .donate-list-link:hover {
@@ -1869,7 +1877,7 @@ body .default-folders-tabs.sidebar-expanded {
   margin-top: 16px;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .donate-description {
   color: #e5e7eb;
 }
@@ -1890,45 +1898,45 @@ body .default-folders-tabs.sidebar-expanded {
   color: #10b981;
 }
 
-/* 优化悬停和激活状态的动画 */
+/* ホバーとアクティブ状態のアニメーションを最適化 */
 .folder-tab:hover {
   transform: scale(1.2);
   background-color: #d1d5db;
 }
 
-/* 加强激活状态的显示效果 */
+/* アクティブ状態の表示効果を強化 */
 .folder-tab.active {
   width: 10px;
   height: 10px;
   background-color: #10b981;
   transform: scale(1.2);
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); /* 添加光晕效果 */
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); /* グロー効果を追加 */
 }
 
-/* 悬停时的提示样式 */
+/* ホバー時のツールチップスタイル */
 .folder-tab:hover::after {
   opacity: 1;
 }
 
-/* 切换时的临时提示样式 */
+/* 切替時の一時的なツールチップスタイル */
 .folder-tab.active.switching::after {
   opacity: 1;
   background-color: rgba(16, 185, 129, 0.9);
   animation: fadeOutAfterDelay 1.5s ease forwards;
 }
 
-/* 调整淡出动画时间比例 */
+/* フェードアウトアニメーションのタイミングを調整 */
 @keyframes fadeOutAfterDelay {
   0%, 70% { opacity: 1; }
   100% { opacity: 0; }
 }
 
-/* 移除之前的重复样式 */
+/* 以前の重複スタイルを削除 */
 .folder-tab.active::after {
   opacity: 0;
 }
 
-/* 切换时的动画效果 */
+/* 切替時のアニメーション効果 */
 .folder-tab.switching {
   animation: pulse 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1939,7 +1947,7 @@ body .default-folders-tabs.sidebar-expanded {
   100% { transform: scale(1.2); }
 }
 
-/* 快捷键设置样式 */
+/* ショートカットキー設定スタイル */
 .shortcuts-settings-container {
   margin-top: 1.5rem;
 }
@@ -2003,7 +2011,7 @@ body .default-folders-tabs.sidebar-expanded {
   color: #10b981;
 }
 
-/* 暗色模式适配 */
+/* ダークモード対応 */
 [data-theme="dark"] .shortcut-item {
   background-color: #1f2937;
   border-color: #374151;
@@ -2030,7 +2038,7 @@ body .default-folders-tabs.sidebar-expanded {
   color: #10b981;
 }
 
-/* 必应壁纸样式 */
+/* Bing壁紙スタイル */
 .bing-wallpapers-section {
     margin-bottom: 16px;
     max-width: 800px;
@@ -2101,7 +2109,7 @@ body .default-folders-tabs.sidebar-expanded {
     opacity: 0.8;
 }
 
-/* 暗黑模式样式 */
+/* ダークモードスタイル */
 [data-theme="dark"] .bing-wallpapers-title,
 [data-theme="dark"] .wallpaper-preset-title {
     color: var(--text-color-dark);
@@ -2115,13 +2123,13 @@ body .default-folders-tabs.sidebar-expanded {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
-/* 必应壁纸的激活状态样式 */
+/* Bing壁紙のアクティブ状態スタイル */
 .bing-wallpaper-item.active {
     border: 2px solid var(--primary-color, #10b981);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-/* 暗黑模式下的激活状态样式 */
+/* ダークモード下のアクティブ状態スタイル */
 [data-theme="dark"] .bing-wallpaper-item.active {
     border-color: var(--primary-color, #10b981);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);

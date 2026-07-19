@@ -20,9 +20,10 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('[Navigation Handler] This page is loaded in a side panel iframe');
 
     // 保存されたナビゲーションデータを取得
-    chrome.storage.local.get('sidePanelNavData', function(data) {
-      if (data && data.sidePanelNavData) {
-        const { history, currentIndex } = data.sidePanelNavData;
+    chrome.storage.local.get(['sidePanelHistory', 'sidePanelCurrentIndex'], function(data) {
+      if (data && data.sidePanelHistory) {
+        const history = data.sidePanelHistory;
+        const currentIndex = data.sidePanelCurrentIndex ?? -1;
         injectNavBarInIframe(history, currentIndex, window.location.href);
       } else {
         // データが見つからない場合はデフォルト値を使用
