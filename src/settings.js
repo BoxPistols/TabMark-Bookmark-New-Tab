@@ -1,6 +1,30 @@
 // 必要な依存関係をインポート
 import { ICONS } from './icons.js';
 
+// chrome.storage.sync に保存する全設定の既定値
+// リセット時は set(SETTINGS_DEFAULTS) を使う（sync には非設定キーもあるため clear() は禁止）
+const SETTINGS_DEFAULTS = {
+  enableFloatingBall: true,
+  enableQuickLinks: true,
+  openInNewTab: true,
+  sidepanelOpenInNewTab: true,
+  sidepanelOpenInSidepanel: false,
+  enableWheelSwitching: false,
+  bookmarkWidth: 190,
+  bookmarkCardHeight: 48,
+  bookmarkContainerWidth: 85,
+  showSearchBox: false,
+  showWelcomeMessage: true,
+  showFooter: true,
+  showHistoryLink: true,
+  showDownloadsLink: true,
+  showPasswordsLink: true,
+  showExtensionsLink: true,
+  showHistorySuggestions: true,
+  showBookmarkSuggestions: true,
+  openSearchInNewTab: true,
+};
+
 // 設定マネージャークラス
 class SettingsManager {
   constructor() {
@@ -101,6 +125,128 @@ class SettingsManager {
     if (configureShortcuts) {
       this.initShortcutsSettings();
     }
+
+    // 設定検索（sidepanel.html には無いので要素ガード）
+    if (document.getElementById('settings-search-input')) {
+      this.initSettingsSearch();
+    }
+
+    // データ管理（エクスポート/インポート/リセット）
+    if (document.getElementById('reset-all-settings')) {
+      this.initDataManagement();
+    }
+  }
+
+  // 設定検索: ラベルテキストで .setting-option / セクション見出しをフィルター
+  initSettingsSearch() {
+    const input = document.getElementById('settings-search-input');
+    const tabContents = document.querySelectorAll('.settings-tab-content');
+
+    const applyFilter = () => {
+      const query = input.value.trim().toLowerCase();
+      const matchCounts = new Map();
+
+      tabContents.forEach(content => {
+        let matches = 0;
+        const rows = content.querySelectorAll('.setting-option, .settings-section-title');
+        rows.forEach(row => {
+          if (!query) {
+            row.classList.remove('search-hidden');
+            return;
+          }
+          const hit = row.textContent.toLowerCase().includes(query);
+          row.classList.toggle('search-hidden', !hit);
+          if (hit && row.classList.contains('setting-option')) matches++;
+        });
+        // content id "xxx-settings" → data-tab "xxx"
+        const tabName = content.id.replace(/-settings$/, '');
+        matchCounts.set(tabName, matches);
+      });
+
+      // タブボタンの減光と自動切り替え
+      this.tabButtons.forEach(btn => {
+        const tabName = btn.getAttribute('data-tab');
+        const count = matchCounts.get(tabName) ?? 0;
+        btn.classList.toggle('no-match', Boolean(query) && count === 0);
+      });
+
+      if (query) {
+        const activeContent = document.querySelector('.settings-tab-content.active')
+          || document.querySelector('.settings-tab-content:not([style*="none"])');
+        const activeTab = activeContent ? activeContent.id.replace(/-settings$/, '') : null;
+        if (activeTab && (matchCounts.get(activeTab) ?? 0) === 0) {
+          const firstMatch = [...matchCounts.entries()].find(([, c]) => c > 0);
+          if (firstMatch) this.switchTab(firstMatch[0]);
+        }
+      }
+    };
+
+    input.addEventListener('input', this.debounce(applyFilter, 150));
+  }
+
+  // データ管理: リセット / エクスポート / インポート
+  initDataManagement() {
+    const resetBtn = document.getElementById('reset-all-settings');
+    const exportBtn = document.getElementById('export-settings');
+    const importFile = document.getElementById('import-settings-file');
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const message = chrome.i18n.getMessage('resetAllConfirmMessage')
+          || 'すべての設定を既定値に戻しますか？テーマと壁紙は保持されます。';
+        const doReset = () => {
+          chrome.storage.sync.set(SETTINGS_DEFAULTS, () => location.reload());
+        };
+        if (typeof window.showConfirmDialog === 'function') {
+          window.showConfirmDialog(message, doReset);
+        } else if (confirm(message)) {
+          doReset();
+        }
+      });
+    }
+
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        chrome.storage.sync.get(Object.keys(SETTINGS_DEFAULTS), (settings) => {
+          const payload = {
+            app: 'TabMark',
+            version: chrome.runtime.getManifest().version,
+            exportedAt: new Date().toISOString(),
+            settings,
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `tabmark-settings-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+    }
+
+    if (importFile) {
+      importFile.addEventListener('change', async () => {
+        const file = importFile.files?.[0];
+        importFile.value = ''; // 同一ファイル再選択でも change を発火させる
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const raw = parsed.settings ?? parsed; // ラップ形式と素の形式の両対応
+          const filtered = {};
+          for (const [key, defaultValue] of Object.entries(SETTINGS_DEFAULTS)) {
+            if (key in raw && typeof raw[key] === typeof defaultValue) {
+              filtered[key] = raw[key];
+            }
+          }
+          if (Object.keys(filtered).length === 0) throw new Error('no valid keys');
+          chrome.storage.sync.set(filtered, () => location.reload());
+        } catch (e) {
+          alert(chrome.i18n.getMessage('importSettingsError')
+            || 'インポート失敗: 設定ファイルが不正です。');
+        }
+      });
+    }
   }
 
   initEventListeners() {
@@ -122,11 +268,15 @@ class SettingsManager {
       });
     }
 
-    // タブ切り替え
-    this.tabButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        const tabName = button.getAttribute('data-tab');
-        this.switchTab(tabName);
+    // タブ切り替え（CSS :has() radio + JS 同期）
+    document.querySelectorAll('.tab-radio').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const tabName = radio.id.replace('tab-', '');
+        this.tabButtons.forEach(b => b.classList.remove('active'));
+        const btn = document.querySelector(`[data-tab="${tabName}"]`);
+        if (btn) btn.classList.add('active');
+        window.updateUILanguage?.();
+        if (window.WelcomeManager) window.WelcomeManager.updateWelcomeMessage();
       });
     });
 
@@ -197,30 +347,21 @@ class SettingsManager {
   }
 
   switchTab(tabName) {
-    // すべてのタブから active クラスを削除
-    this.tabButtons.forEach(button => {
-      button.classList.remove('active');
-    });
+    // CSS :has() 制御用 radio を同期
+    const radio = document.getElementById(`tab-${tabName}`);
+    if (radio) radio.checked = true;
 
-    // すべてのコンテンツから active クラスを削除
-    this.tabContents.forEach(content => {
-      content.classList.remove('active');
-    });
-
-    // 現在のタブに active クラスを追加
+    // ボタンのアクティブスタイルを同期
+    this.tabButtons.forEach(button => button.classList.remove('active'));
     const selectedButton = document.querySelector(`[data-tab="${tabName}"]`);
-    const selectedContent = document.getElementById(`${tabName}-settings`);
+    if (selectedButton) selectedButton.classList.add('active');
 
-    if (selectedButton && selectedContent) {
-      selectedButton.classList.add('active');
-      selectedContent.classList.add('active');
-      // UI言語を更新
-      window.updateUILanguage();
+    // UI言語を更新
+    window.updateUILanguage?.();
 
-      // ウェルカムメッセージも更新されるよう確認
-      if (window.WelcomeManager) {
-        window.WelcomeManager.updateWelcomeMessage();
-      }
+    // ウェルカムメッセージも更新
+    if (window.WelcomeManager) {
+      window.WelcomeManager.updateWelcomeMessage();
     }
   }
 

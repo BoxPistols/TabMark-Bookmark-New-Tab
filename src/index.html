@@ -185,18 +185,33 @@
         <span class="settings-sidebar-close">&times;</span>
       </div>
       <div class="settings-layout">
+          <!-- CSS :has() によるタブ制御 radio -->
+          <input type="radio" name="settings-tab" id="tab-appearance" class="tab-radio" checked>
+          <input type="radio" name="settings-tab" id="tab-layout" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-search" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-floating-ball" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-quick-links" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-link-opening" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-bookmark-management" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-wheel-switching" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-shortcuts" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-donate" class="tab-radio">
+          <input type="radio" name="settings-tab" id="tab-about" class="tab-radio">
         <div class="settings-sidebar-nav">
-          <button class="settings-tab-button active" data-tab="appearance" data-i18n="appearanceTab">外観設定</button>
-          <button class="settings-tab-button" data-tab="layout" data-i18n="layoutTab">レイアウト設定</button>
-          <button class="settings-tab-button" data-tab="search" data-i18n="searchTab">検索設定</button>
-          <button class="settings-tab-button" data-tab="floating-ball" data-i18n="floatingBallTab">フローティングボール設定</button>
-          <button class="settings-tab-button" data-tab="quick-links" data-i18n="quickLinksTab">おすすめサイト</button>
-          <button class="settings-tab-button" data-tab="link-opening" data-i18n="linkOpeningTab">リンクの開き方</button>
-          <button class="settings-tab-button" data-tab="bookmark-management" data-i18n="bookmarkManagementTab">ブックマーク管理</button>
-          <button class="settings-tab-button" data-tab="wheel-switching" data-i18n="wheelSwitchingTab">スクロール切り替え</button>
-          <button class="settings-tab-button" data-tab="shortcuts" data-i18n="shortcutsTab">ショートカットキー</button>
-          <button class="settings-tab-button" data-tab="donate" data-i18n="donateTab">サポート</button>
-          <button class="settings-tab-button" data-tab="about" data-i18n="aboutTab">について</button>
+          <div class="settings-search">
+            <input type="search" id="settings-search-input" data-i18n-placeholder="settingsSearchPlaceholder" placeholder="設定を検索...">
+          </div>
+          <label for="tab-appearance" class="settings-tab-button" data-tab="appearance" data-i18n="appearanceTab">外観設定</label>
+          <label for="tab-layout" class="settings-tab-button" data-tab="layout" data-i18n="layoutTab">レイアウト設定</label>
+          <label for="tab-search" class="settings-tab-button" data-tab="search" data-i18n="searchTab">検索設定</label>
+          <label for="tab-floating-ball" class="settings-tab-button" data-tab="floating-ball" data-i18n="floatingBallTab">フローティングボール設定</label>
+          <label for="tab-quick-links" class="settings-tab-button" data-tab="quick-links" data-i18n="quickLinksTab">おすすめサイト</label>
+          <label for="tab-link-opening" class="settings-tab-button" data-tab="link-opening" data-i18n="linkOpeningTab">リンクの開き方</label>
+          <label for="tab-bookmark-management" class="settings-tab-button" data-tab="bookmark-management" data-i18n="bookmarkManagementTab">ブックマーク管理</label>
+          <label for="tab-wheel-switching" class="settings-tab-button" data-tab="wheel-switching" data-i18n="wheelSwitchingTab">スクロール切り替え</label>
+          <label for="tab-shortcuts" class="settings-tab-button" data-tab="shortcuts" data-i18n="shortcutsTab">ショートカットキー</label>
+          <label for="tab-donate" class="settings-tab-button" data-tab="donate" data-i18n="donateTab">サポート</label>
+          <label for="tab-about" class="settings-tab-button" data-tab="about" data-i18n="aboutTab">について</label>
         </div>
         <div class="settings-content">
           <div id="appearance-settings" class="settings-tab-content active">
@@ -257,7 +272,7 @@
             <h4 class="settings-section-title" data-i18n="bookmarkWidthTitle">ブックマーク幅設定</h4>
             <div id="floating-width-settings">
               <div class="slider-container slider-row">
-                <input type="range" id="width-slider" min="100" max="300" step="10" style="flex: 1;">
+                <input type="range" id="width-slider" min="100" max="300" step="10">
                 <div class="value-display" style="white-space: nowrap;">
                   <span id="width-value">190</span>px
                 </div>
@@ -272,7 +287,7 @@
             <h4 class="settings-section-title" data-i18n="bookmarkHeightTitle">ブックマークカードの高さ</h4>
             <div id="card-height-settings">
               <div class="slider-container slider-row">
-                <input type="range" id="height-slider" min="36" max="80" step="4" value="48" style="flex: 1;">
+                <input type="range" id="height-slider" min="36" max="80" step="4" value="48">
                 <div class="value-display" style="white-space: nowrap;">
                   <span id="height-value">48</span>px
                 </div>
@@ -286,7 +301,7 @@
             <h4 class="settings-section-title" data-i18n="containerWidthTitle">ブックマークコンテナ幅</h4>
             <div id="container-width-settings">
               <div class="slider-container slider-row">
-                <input type="range" id="container-width-slider" min="50" max="100" step="5" value="85" style="flex: 1;">
+                <input type="range" id="container-width-slider" min="50" max="100" step="5" value="85">
                 <div class="value-display" style="white-space: nowrap;">
                   <span id="container-width-value">85</span>%
                 </div>
@@ -300,50 +315,50 @@
             <h4 class="settings-section-title" data-i18n="interfaceElementsTitle">インターフェース要素の表示</h4>
             <div class="interface-elements-settings">
               <div class="setting-option">
+                <input type="checkbox" id="show-welcome-message" class="setting-peer">
                 <label for="show-welcome-message" class="switch-label" data-i18n="showWelcomeMessage">ウェルカムメッセージを表示</label>
-                <label class="switch">
-                  <input type="checkbox" id="show-welcome-message">
+                <label for="show-welcome-message" class="switch" aria-hidden="true">
                   <span class="slider round"></span>
                 </label>
               </div>
 
               <div class="setting-option">
+                <input type="checkbox" id="show-footer" class="setting-peer">
                 <label for="show-footer" class="switch-label" data-i18n="showFooter">フッターを表示</label>
-                <label class="switch">
-                  <input type="checkbox" id="show-footer">
+                <label for="show-footer" class="switch" aria-hidden="true">
                   <span class="slider round"></span>
                 </label>
               </div>
                 <h4 class="settings-section-title" data-i18n="quickAccessLinksTitle">クイックアクセスリンク</h4>
 
                 <div class="setting-option">
+                  <input type="checkbox" id="show-history-link" class="setting-peer">
                   <label for="show-history-link" class="switch-label" data-i18n="showHistoryLink">履歴を表示</label>
-                  <label class="switch">
-                    <input type="checkbox" id="show-history-link">
+                  <label for="show-history-link" class="switch" aria-hidden="true">
                     <span class="slider round"></span>
                   </label>
                 </div>
 
                 <div class="setting-option">
+                  <input type="checkbox" id="show-downloads-link" class="setting-peer">
                   <label for="show-downloads-link" class="switch-label" data-i18n="showDownloadsLink">ダウンロード履歴を表示</label>
-                  <label class="switch">
-                    <input type="checkbox" id="show-downloads-link">
+                  <label for="show-downloads-link" class="switch" aria-hidden="true">
                     <span class="slider round"></span>
                   </label>
                 </div>
 
                 <div class="setting-option">
+                  <input type="checkbox" id="show-passwords-link" class="setting-peer">
                   <label for="show-passwords-link" class="switch-label" data-i18n="showPasswordsLink">パスワード管理を表示</label>
-                  <label class="switch">
-                    <input type="checkbox" id="show-passwords-link">
+                  <label for="show-passwords-link" class="switch" aria-hidden="true">
                     <span class="slider round"></span>
                   </label>
                 </div>
 
                 <div class="setting-option">
+                  <input type="checkbox" id="show-extensions-link" class="setting-peer">
                   <label for="show-extensions-link" class="switch-label" data-i18n="showExtensionsLink">拡張機能管理を表示</label>
-                  <label class="switch">
-                    <input type="checkbox" id="show-extensions-link">
+                  <label for="show-extensions-link" class="switch" aria-hidden="true">
                     <span class="slider round"></span>
                   </label>
                 </div>
@@ -355,9 +370,9 @@
 
             <h4 class="settings-section-title" data-i18n="searchBoxDisplayTitle">検索ボックスの表示</h4>
             <div class="setting-option">
+              <input type="checkbox" id="show-search-box" class="setting-peer">
               <label for="show-search-box" class="switch-label" data-i18n="showSearchBox">検索ボックスを表示</label>
-              <label class="switch">
-                <input type="checkbox" id="show-search-box">
+              <label for="show-search-box" class="switch" aria-hidden="true">
                 <span class="slider round"></span>
               </label>
             </div>
@@ -365,17 +380,17 @@
             <h4 class="settings-section-title" data-i18n="searchSuggestionsTitle">検索候補設定</h4>
             <div class="search-suggestions-settings">
               <div class="setting-option">
+                <input type="checkbox" id="show-history-suggestions" class="setting-peer">
                 <label for="show-history-suggestions" class="switch-label" data-i18n="showHistorySuggestions">履歴の候補を表示</label>
-                <label class="switch">
-                  <input type="checkbox" id="show-history-suggestions">
+                <label for="show-history-suggestions" class="switch" aria-hidden="true">
                   <span class="slider round"></span>
                 </label>
               </div>
 
               <div class="setting-option">
+                <input type="checkbox" id="show-bookmark-suggestions" class="setting-peer">
                 <label for="show-bookmark-suggestions" class="switch-label" data-i18n="showBookmarkSuggestions">ブックマークの候補を表示</label>
-                <label class="switch">
-                  <input type="checkbox" id="show-bookmark-suggestions">
+                <label for="show-bookmark-suggestions" class="switch" aria-hidden="true">
                   <span class="slider round"></span>
                 </label>
               </div>
@@ -384,9 +399,9 @@
             <h4 class="settings-section-title" data-i18n="searchResultsOpeningTitle">検索結果の開き方</h4>
             <div class="search-opening-settings">
               <div class="setting-option">
+                <input type="checkbox" id="open-search-in-new-tab" class="setting-peer" checked>
                 <label for="open-search-in-new-tab" class="switch-label" data-i18n="openSearchInNewTab">新しいタブで検索結果を開く</label>
-                <label class="switch">
-                  <input type="checkbox" id="open-search-in-new-tab" checked>
+                <label for="open-search-in-new-tab" class="switch" aria-hidden="true">
                   <span class="slider round"></span>
                 </label>
               </div>
@@ -396,9 +411,9 @@
              <h3 class="settings-modal-subtitle" data-i18n="floatingBallSettingsTitle">フローティングボール設定</h3>
              <p data-i18n="floatingBallDescription">フローティングボールを有効にすると、ページ右上にクリック可能なフローティングアイコンが表示され、検索エンジンやブックマークへ素早くアクセスできます。</p>
              <div class="setting-option">
+               <input type="checkbox" id="enable-floating-ball" class="setting-peer">
                <label for="enable-floating-ball" class="switch-label" data-i18n="enableFloatingBall">フローティングボールを有効化</label>
-               <label class="switch">
-                 <input type="checkbox" id="enable-floating-ball">
+               <label for="enable-floating-ball" class="switch" aria-hidden="true">
                  <span class="slider round"></span>
                </label>
              </div>
@@ -407,9 +422,9 @@
             <h3 class="settings-modal-subtitle" data-i18n="quickLinksSettings">Quick Links Settings</h3>
             <p data-i18n="quickLinksDescription">クイックリンクを有効にすると、検索ボックスの下によく訪問するサイトが表示され、素早くアクセスできます。新しいサイトを訪問するとクイックリンクリストが自動的に更新されます。</p>
             <div class="setting-option">
+              <input type="checkbox" id="enable-quick-links" class="setting-peer">
               <label for="enable-quick-links" class="switch-label" data-i18n="enableQuickLinks">クイックリンクを有効化</label>
-              <label class="switch">
-                <input type="checkbox" id="enable-quick-links">
+              <label for="enable-quick-links" class="switch" aria-hidden="true">
                 <span class="slider round"></span>
               </label>
             </div>
@@ -419,9 +434,9 @@
             <h3 class="settings-modal-subtitle" data-i18n="linkOpeningSettingsTitle">リンクの開き方</h3>
             <p data-i18n="linkOpeningDescription">メインページでブックマークやクイックリンクをクリックしたときの開き方を設定します。</p>
             <div class="setting-option">
+              <input type="checkbox" id="open-in-new-tab" class="setting-peer">
               <label for="open-in-new-tab" class="switch-label" data-i18n="openInNewTab">新しいタブで開く</label>
-              <label class="switch">
-                <input type="checkbox" id="open-in-new-tab">
+              <label for="open-in-new-tab" class="switch" aria-hidden="true">
                 <span class="slider round"></span>
               </label>
             </div>
@@ -430,16 +445,16 @@
             <h4 class="settings-section-title" data-i18n="sidePanelLinkOpeningTitle">サイドバーモード</h4>
             <p data-i18n="sidePanelLinkOpeningDescription">サイドバーモードでブックマークをクリックしたときの開き方を設定します。</p>
             <div class="setting-option">
+              <input type="checkbox" id="sidepanel-open-in-new-tab" class="setting-peer" checked>
               <label for="sidepanel-open-in-new-tab" class="switch-label" data-i18n="sidePanelOpenInNewTab">新しいタブで開く</label>
-              <label class="switch">
-                <input type="checkbox" id="sidepanel-open-in-new-tab" checked>
+              <label for="sidepanel-open-in-new-tab" class="switch" aria-hidden="true">
                 <span class="slider round"></span>
               </label>
             </div>
             <div class="setting-option">
+              <input type="checkbox" id="sidepanel-open-in-sidepanel" class="setting-peer">
               <label for="sidepanel-open-in-sidepanel" class="switch-label" data-i18n="sidePanelOpenInSidepanel">サイドバー内で開く</label>
-              <label class="switch">
-                <input type="checkbox" id="sidepanel-open-in-sidepanel">
+              <label for="sidepanel-open-in-sidepanel" class="switch" aria-hidden="true">
                 <span class="slider round"></span>
               </label>
             </div>
@@ -459,9 +474,9 @@
              <h3 class="settings-modal-subtitle" data-i18n="wheelSwitchingSettingsTitle">スクロール切り替え</h3>
              <p data-i18n="wheelSwitchingDescription">スクロール切り替え機能を設定します</p>
              <div class="setting-option">
+               <input type="checkbox" id="enable-wheel-switching" class="setting-peer">
                <label for="enable-wheel-switching" class="switch-label" data-i18n="enableWheelSwitching">スクロール切り替えを有効化</label>
-               <label class="switch">
-                 <input type="checkbox" id="enable-wheel-switching">
+               <label for="enable-wheel-switching" class="switch" aria-hidden="true">
                  <span class="slider round"></span>
                </label>
              </div>
@@ -537,6 +552,23 @@
                       <span data-i18n="officialWebsite">Official Website</span>: https://www.ainewtab.app
                     </a>
                   </p>
+               </div>
+
+               <h4 class="settings-section-title" data-i18n="dataManagementTitle">データ管理</h4>
+               <div class="data-management-actions">
+                 <button id="export-settings" class="primary-button">
+                   <span class="material-icons">download</span>
+                   <span data-i18n="exportSettings">設定をエクスポート</span>
+                 </button>
+                 <label for="import-settings-file" class="primary-button">
+                   <span class="material-icons">upload</span>
+                   <span data-i18n="importSettings">設定をインポート</span>
+                 </label>
+                 <input type="file" id="import-settings-file" accept=".json,application/json" hidden>
+                 <button id="reset-all-settings" class="danger-button">
+                   <span class="material-icons">restart_alt</span>
+                   <span data-i18n="resetAllSettings">すべてリセット</span>
+                 </button>
                </div>
              </div>
            </div>
@@ -615,7 +647,7 @@
     <h4 class="settings-section-title" style="display: none;">ブックマーク幅設定</h4>
     <div id="floating-width-settings-global">
       <div class="slider-container slider-row">
-        <input type="range" id="global-width-slider" min="100" max="300" step="10" style="flex: 1;">
+        <input type="range" id="global-width-slider" min="100" max="300" step="10">
         <div class="value-display" style="white-space: nowrap;">
           <span id="global-width-value">190</span>px
         </div>

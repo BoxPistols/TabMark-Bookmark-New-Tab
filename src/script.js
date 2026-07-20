@@ -16,6 +16,32 @@ let defaultSearchEngine = 'google';
 let contextMenu = null;
 let currentBookmark = null;
 
+// ピン留めブックマークIDリスト（追加順：先頭がピン先頭）
+let pinnedBookmarks = [];
+
+function loadPinnedBookmarks(callback) {
+  chrome.storage.local.get('pinnedBookmarks', (result) => {
+    pinnedBookmarks = result.pinnedBookmarks || [];
+    if (callback) callback();
+  });
+}
+
+function savePinnedBookmarks() {
+  chrome.storage.local.set({ pinnedBookmarks });
+}
+
+// ピン優先 → dateAdded 降順ハイブリッドソート
+function sortBookmarksHybrid(bookmarks) {
+  const pinnedItems = [];
+  pinnedBookmarks.forEach(id => {
+    const bm = bookmarks.find(b => b.id === id);
+    if (bm) pinnedItems.push(bm);
+  });
+  const unpinned = bookmarks.filter(bm => !pinnedBookmarks.includes(bm.id));
+  unpinned.sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0));
+  return [...pinnedItems, ...unpinned];
+}
+
 // 単一の状態変数を使用
 let itemToDelete = null;
 
@@ -313,7 +339,25 @@ function createContextMenu() {
       }
     },
     { text: getLocalizedMessage('copyLink'), icon: 'content_copy', action: () => currentBookmark && Utilities.copyBookmarkLink(currentBookmark) },
-    { text: getLocalizedMessage('createQRCode'), icon: 'qr_code', action: () => currentBookmark && createQRCode(currentBookmark.url, currentBookmark.title) }
+    { text: getLocalizedMessage('createQRCode'), icon: 'qr_code', action: () => currentBookmark && createQRCode(currentBookmark.url, currentBookmark.title) },
+    {
+      text: 'ピン留め', icon: 'keep', id: 'ctx-pin-toggle',
+      action: () => {
+        if (!currentBookmark) return;
+        const id = currentBookmark.id;
+        const idx = pinnedBookmarks.indexOf(id);
+        if (idx === -1) {
+          pinnedBookmarks.unshift(id);
+        } else {
+          pinnedBookmarks.splice(idx, 1);
+        }
+        savePinnedBookmarks();
+        const bl = document.getElementById('bookmarks-list');
+        if (bl?.dataset.parentId) {
+          window.updateBookmarksDisplay?.(bl.dataset.parentId);
+        }
+      }
+    }
   ];
 
   menuItems.forEach((item, index) => {
@@ -323,16 +367,17 @@ function createContextMenu() {
       divider.className = 'custom-context-menu-divider';
       menu.appendChild(divider);
     }
-    
+
     const menuItem = document.createElement('div');
     menuItem.className = 'custom-context-menu-item';
-    
+    if (item.id) menuItem.id = item.id;
+
     const icon = document.createElement('span');
     icon.className = 'material-icons';
     icon.innerHTML = ICONS[item.icon];
     icon.style.marginRight = '8px';
     icon.style.fontSize = '18px';
-    
+
     const text = document.createElement('span');
     text.textContent = item.text;
 
@@ -594,14 +639,16 @@ function initVirtualScroll() {
 
 // 3. DOMContentLoaded イベントリスナーを統合
 document.addEventListener('DOMContentLoaded', function() {
+  // ピン留めデータを先に読み込む
+  loadPinnedBookmarks();
+
   // 初期化虚拟滚动
   initVirtualScroll();
-  
+
   // 初期化滚动指示器
   initScrollIndicator();
-  
+
   // 其他初期化代码...
-  startPeriodicSync();
   setupSpecialLinks();
   console.log('[Init] Starting initialization...');
 
@@ -1051,17 +1098,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 分页レンダリング関数
   function renderBookmarksPage(cachedData, pageIndex, pageSize = 100) {
+    // ピン優先 → dateAdded 降順でソート
+    const sorted = sortBookmarksHybrid(cachedData.bookmarks);
     const startIndex = pageIndex * pageSize;
-    const endIndex = Math.min(startIndex + pageSize, cachedData.totalCount);
-    
+    const endIndex = Math.min(startIndex + pageSize, sorted.length);
+
     const bookmarksList = document.getElementById('bookmarks-list');
     const bookmarksContainer = document.querySelector('.bookmarks-container');
-    
+
     // 使用 DocumentFragment 优化 DOM 操作
     const fragment = document.createDocumentFragment();
-    
+
     // 取得現在页的ブックマーク
-    const pageBookmarks = cachedData.bookmarks.slice(startIndex, endIndex);
+    const pageBookmarks = sorted.slice(startIndex, endIndex);
     
     // 渲染ブックマーク
     pageBookmarks.forEach((bookmark, index) => {
@@ -1085,23 +1134,34 @@ document.addEventListener('DOMContentLoaded', function () {
     // ...
   }
 
-  // 化书顺序步
+  // ブックマーク順序を同期（Chrome の並び順 vs キャッシュを比較）
   function syncBookmarkOrder(parentId) {
     const cached = bookmarksCache.get(parentId);
     if (!cached) return;
-    
+
     chrome.bookmarks.getChildren(parentId, (bookmarks) => {
       const chromeOrder = bookmarks.map(b => b.id);
       const cachedOrder = cached.bookmarks.map(b => b.id);
-      
+
       if (JSON.stringify(chromeOrder) !== JSON.stringify(cachedOrder)) {
-        // 更新しいキャッシュ
         bookmarksCache.set(parentId, bookmarks);
-        
-        // 重新しい渲染現在页
         renderBookmarksPage({ bookmarks, totalCount: bookmarks.length }, 0);
       }
     });
+  }
+
+  // 定期的にブックマーク順序を同期（30秒ごと）
+  function startPeriodicSync() {
+    setInterval(() => {
+      const bookmarksList = document.getElementById('bookmarks-list');
+      if (bookmarksList?.dataset.parentId) {
+        try {
+          syncBookmarkOrder(bookmarksList.dataset.parentId);
+        } catch (error) {
+          console.error('Error during bookmark sync:', error);
+        }
+      }
+    }, 30000);
   }
 
   // 修改右键菜单イベント監視器
@@ -1200,13 +1260,16 @@ document.addEventListener('DOMContentLoaded', function () {
       contextMenu.style.display = 'none';
         currentBookmark = null;
       }
-      
+
       if (bookmarkFolderContextMenu) {
         bookmarkFolderContextMenu.style.display = 'none';
         currentBookmarkFolder = null;
       }
     }, 200);
   });
+
+  // 定期同期を開始
+  startPeriodicSync();
 });
 
 function showMovingFeedback(element) {
@@ -1832,6 +1895,7 @@ function createBookmarkCard(bookmark, index) {
   card.dataset.id = bookmark.id;
   card.dataset.parentId = bookmark.parentId;
   card.dataset.index = index.toString();
+  card.tabIndex = -1; // roving tabindex（initGridKeyboardNav が管理）
 
   const img = document.createElement('img');
   img.className = 'w-6 h-6 mr-2';
@@ -1878,6 +1942,14 @@ function createBookmarkCard(bookmark, index) {
   content.appendChild(title);
   card.appendChild(content);
 
+  // ピンバッジ
+  if (pinnedBookmarks.includes(bookmark.id)) {
+    const pinBadge = document.createElement('div');
+    pinBadge.className = 'pin-badge';
+    pinBadge.innerHTML = ICONS.keep;
+    card.appendChild(pinBadge);
+  }
+
   card.addEventListener('contextmenu', function(event) {
     event.preventDefault();
     event.stopPropagation(); // 阻止イベント冒泡，防止触发文档级的contextmenuイベント監視器
@@ -1885,18 +1957,7 @@ function createBookmarkCard(bookmark, index) {
     showContextMenu(event, bookmark, 'bookmark'); // 明确指定类型为 'bookmark'
   });
 
-  // 追加鼠标悬停效果
-  card.addEventListener('mouseenter', function() {
-    this.style.transform = 'scale(1.03)';
-    this.style.boxShadow = '0 1px 1px rgba(0,0,0,0.01)';
-    this.style.backgroundColor = 'rgba(255,255,255,1)';
-  });
-
-  card.addEventListener('mouseleave', function() {
-    this.style.transform = 'scale(1)';
-    this.style.boxShadow = '';
-    this.style.backgroundColor = '';
-  });
+  // ホバー効果は CSS（.bookmark-card.card:hover）で処理
 
   // 在文件顶部追加防重复クリック控制
   let isProcessingClick = false;
@@ -2173,6 +2234,18 @@ function showContextMenu(event, item, type = 'bookmark') {
     url: item.url || item.dataset?.url,
     type: item.type || type  // 优先使用项目自带的类型，否则使用传入的类型
   };
+
+  // ピン状態に応じてメニュー項目を更新
+  const pinToggleItem = document.getElementById('ctx-pin-toggle');
+  if (pinToggleItem && currentBookmark) {
+    const isPinned = pinnedBookmarks.includes(currentBookmark.id);
+    const pinIcon = pinToggleItem.querySelector('.material-icons');
+    const pinText = pinToggleItem.querySelector('span:last-child');
+    if (pinIcon) pinIcon.innerHTML = ICONS[isPinned ? 'keep_off' : 'keep'];
+    if (pinText) pinText.textContent = isPinned ? 'ピン外し' : 'ピン留め';
+    // ブックマーク以外（quickLink 等）にはピン機能を非表示
+    pinToggleItem.style.display = (type === 'bookmark') ? '' : 'none';
+  }
 
   // まずメニューを不可視状態で表示して寸法を取得
   contextMenu.style.display = 'block';
@@ -2585,7 +2658,8 @@ function clearDeleteStates() {
   });
 }
 
-// 修改 showConfirmDialog 関数
+// 修改 showConfirmDialog 関数（settings.js からも使えるよう window に公開）
+window.showConfirmDialog = showConfirmDialog;
 function showConfirmDialog(message, callback) {
   // 先保存現在状態的副本
   const currentState = {
@@ -2786,6 +2860,7 @@ function createFolderCard(folder, index) {
   card.dataset.id = folder.id;
   card.dataset.parentId = folder.parentId;
   card.dataset.index = index.toString();
+  card.tabIndex = -1; // roving tabindex（initGridKeyboardNav が管理）
 
   const icon = document.createElement('span');
   icon.className = 'material-icons mr-2';
@@ -3538,43 +3613,6 @@ function updateSidebarDefaultBookmarkIndicator() {
   });
 }
 
-// 追加局変数来ストレージ本地キャッシュ
-let bookmarkOrderCache = {};
-
-// 追加一関数来同期本地キャッシュ和 Chrome ブックマーク
-function syncBookmarkOrder(parentId) {
-  const cached = bookmarksCache.get(parentId);
-  if (!cached) return;
-  
-  
-  chrome.bookmarks.getChildren(parentId, (bookmarks) => {
-    const chromeOrder = bookmarks.map(b => b.id);
-    const cachedOrder = cached.bookmarks.map(b => b.id);
-    
-    if (JSON.stringify(chromeOrder) !== JSON.stringify(cachedOrder)) {
-      // 更新しいキャッシュ
-      bookmarksCache.set(parentId, bookmarks);
-      
-      // 重新しい渲染現在页
-      renderBookmarksPage({ bookmarks, totalCount: bookmarks.length }, 0);
-    }
-  });
-}
-
-// 追加一个定期同期関数
-function startPeriodicSync() {
-  setInterval(() => {
-      const bookmarksList = document.getElementById('bookmarks-list');
-      if (bookmarksList && bookmarksList.dataset.parentId) {
-      const currentParentId = bookmarksList.dataset.parentId;
-      try {
-        syncBookmarkOrder(currentParentId);
-      } catch (error) {
-        console.error('Error during bookmark sync:', error);
-      }
-    }
-  }, 30000); // 每30秒同期一次
-}
 
 let isRequestPending = false;
 
@@ -4684,225 +4722,6 @@ document.addEventListener('DOMContentLoaded', function () {
     fuzzyMatchWeight: 1.5,
     bookmarkRelevanceBoost: 1.2
   };
-  function searchHistory(query, maxResults = 200) {
-    return new Promise((resolve) => {
-      const startTime = new Date().getTime() - (30 * 24 * 60 * 60 * 1000); // 搜索最近30天的历史
-      chrome.history.search(
-        { 
-          text: query, 
-          startTime: startTime,
-          maxResults: maxResults 
-        }, 
-        (results) => {
-          
-          // 履歴の重複除去
-          const uniqueResults = Array.from(new Set(results.map(r => r.url)))
-            .map(url => results.find(r => r.url === url));
-          resolve(uniqueResults);
-        }
-      );
-    });
-  }
-  // 取得搜索建议
-  async function getSuggestions(query) {
-    const maxHistoryResults = 200;
-    const maxBookmarkResults = 50;
-    const maxTotalSuggestions = 50;
-
-    let suggestions = [{ text: query, type: 'search', relevance: Infinity }];
-
-    // 取得設定
-    const settings = await new Promise(resolve => {
-      chrome.storage.sync.get(
-        ['showHistorySuggestions', 'showBookmarkSuggestions'],
-        resolve
-      );
-    });
-
-    // 根据設定取得履歴建议
-    let historySuggestions = [];
-    if (settings.showHistorySuggestions !== false) {
-      const historyItems = await searchHistory(query, maxHistoryResults);
-      historySuggestions = historyItems.map(item => ({
-        text: item.title,
-        url: item.url,
-        type: 'history',
-        relevance: calculateRelevance(query, item.title, item.url),
-        timestamp: item.lastVisitTime
-      }));
-    }
-
-    // 根据設定取得ブックマーク建议
-    let bookmarkSuggestions = [];
-    if (settings.showBookmarkSuggestions !== false) {
-      const bookmarkItems = await new Promise(resolve => {
-        chrome.bookmarks.search(query, resolve);
-      });
-      bookmarkSuggestions = bookmarkItems.slice(0, maxBookmarkResults).map(item => ({
-        text: item.title,
-        url: item.url,
-        type: 'bookmark',
-        relevance: calculateRelevance(query, item.title, item.url) * RELEVANCE_CONFIG.bookmarkRelevanceBoost
-      }));
-    }
-
-    // 合并すべての建议
-    suggestions.push(
-      ...historySuggestions,
-      ...bookmarkSuggestions
-    );
-
-    // 結果をソートして重複除去
-    const uniqueSuggestions = Array.from(new Set(suggestions.map(s => s.url)))
-      .map(url => suggestions.find(s => s.url === url))
-      .sort((a, b) => b.relevance - a.relevance);
-
-    // 平衡和交替表示结果
-    const balancedResults = await balanceResults(uniqueSuggestions, maxTotalSuggestions);
-
-    return balancedResults;
-  }
-
-  function calculateRelevance(query, title, url) {
-    // 基础設定
-    const weights = {
-      // 1. 提高完全匹配的权重，让精确结果更容易被找到
-      exactTitleMatch: 200,    // 提高标题完全匹配权重
-      exactUrlMatch: 150,      // 提高 URL 完全匹配权重
-
-      // 2. 先頭一致の重みを調整（ユーザーは通常先頭から入力するため）
-      titleStartsWith: 180,    // 提高标题开头匹配权重
-      urlStartsWith: 150,      // 提高 URL 开头匹配权重
-
-      // 3. 包含匹配权重适当调，避免干扰更精确的结果
-      titleIncludes: 100,
-      urlIncludes: 80,
-
-      // 4. 提高分词匹配的权重，改善多关键词搜索体验
-      wordMatch: 70,           // 提高分词匹配基础权重
-      partialWordMatch: 40,    // 提高部分词匹配权重
-
-      // 5. 保持ブラー匹配权重较低，作为补充
-      fuzzyMatch: 30
-    };
-
-    // データ预処理
-    const lowerQuery = query.toLowerCase().trim();
-    const lowerTitle = (title || '').toLowerCase().trim();
-    const lowerUrl = (url || '').toLowerCase().trim();
-    const queryWords = lowerQuery.split(/\s+/);  // 将查询分词
-
-    let score = 0;
-
-    // 1. 完全匹配チェック
-    if (lowerTitle === lowerQuery) {
-      score += weights.exactTitleMatch;
-    }
-    if (lowerUrl === lowerQuery) {
-      score += weights.exactUrlMatch;
-    }
-
-    // 2. 开头匹配チェック
-    if (lowerTitle.startsWith(lowerQuery)) {
-      score += weights.titleStartsWith;
-    }
-    if (lowerUrl.startsWith(lowerQuery)) {
-      score += weights.urlStartsWith;
-    }
-
-    // 3. 包含匹配チェック
-    if (lowerTitle.includes(lowerQuery)) {
-      score += weights.titleIncludes;
-    }
-    if (lowerUrl.includes(lowerQuery)) {
-      score += weights.urlIncludes;
-    }
-
-    // 4. 分词匹配
-    queryWords.forEach(word => {
-      if (word.length > 1) {
-        // 完全な単語一致により高い重みを付与
-        if (lowerTitle.includes(word)) {
-          score += weights.wordMatch;
-          // 単語が先頭にある場合は追加ボーナスを付与
-          if (lowerTitle.startsWith(word)) {
-            score += weights.wordMatch * 0.3;
-          }
-        }
-        if (lowerUrl.includes(word)) {
-          score += weights.wordMatch * 0.6;  // URL 分词匹配权重适当提高
-        }
-
-        // 7. 追加部分词匹配逻辑
-        const partialMatches = findPartialMatches(word, lowerTitle);
-        if (partialMatches > 0) {
-          score += weights.partialWordMatch * partialMatches * 0.5;
-        }
-      }
-    });
-
-    // 5. ブラー匹配（编辑距離）
-    if (title) {
-      const fuzzyScore = calculateFuzzyMatch(lowerQuery, lowerTitle);
-      if (fuzzyScore > 0.85) {  // 提高相似度阈值
-        score += weights.fuzzyMatch * Math.pow(fuzzyScore, 2); // 使用平方增加高相似度的权重
-      }
-    }
-
-
-    // 6. 长度惩罚因子（避免过长的结果）
-    const lengthPenalty = Math.max(1, Math.log2(lowerTitle.length / lowerQuery.length));
-    score = score / lengthPenalty;
-
-    // 7. 時間減衰係数を追加（タイムスタンプがある場合）
-    if (title && title.timestamp) {
-      const daysOld = (Date.now() - title.timestamp) / (1000 * 60 * 60 * 24);
-      const timeDecay = Math.exp(-daysOld / 60);  // 延长半衰期到 60 天
-      score *= (0.7 + 0.3 * timeDecay);  // 保留基础分数的 70%
-    }
-
-    return Math.round(score * 100) / 100;
-  }
-
-  // 计算ブラー匹配分数
-  function calculateFuzzyMatch(query, text) {
-    if (query.length === 0 || text.length === 0) return 0;
-    if (query === text) return 1;
-
-    const maxLength = Math.max(query.length, text.length);
-    const distance = levenshteinDistance(query, text);
-    return (maxLength - distance) / maxLength;
-  }
-  // 辅助関数：查找部分词匹配数量
-  function findPartialMatches(word, text) {
-    let count = 0;
-    let pos = 0;
-    while ((pos = text.indexOf(word.substring(0, Math.ceil(word.length * 0.7)), pos)) !== -1) {
-      count++;
-      pos += 1;
-    }
-    return count;
-  }
-
-  // Levenshtein 距離计算
-  function levenshteinDistance(a, b) {
-    const matrix = Array(b.length + 1).fill().map(() => Array(a.length + 1).fill(0));
-
-    for (let i = 0; i <= a.length; i++) matrix[0][i] = i;
-    for (let j = 0; j <= b.length; j++) matrix[j][0] = j;
-
-    for (let j = 1; j <= b.length; j++) {
-      for (let i = 1; i <= a.length; i++) {
-        const substitutionCost = a[i - 1] === b[j - 1] ? 0 : 1;
-        matrix[j][i] = Math.min(
-          matrix[j][i - 1] + 1,                   // 削除
-          matrix[j - 1][i] + 1,                   // 插入
-          matrix[j - 1][i - 1] + substitutionCost // 替换
-        );
-      }
-    }
-    return matrix[b.length][a.length];
-  }
 
   function updateSidebarDefaultBookmarkIndicator() {
     const defaultBookmarkId = localStorage.getItem('defaultBookmarkId');
@@ -5182,12 +5001,83 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   // 取得搜索建议
+  // プレフィックスフィルター解析: @b=ブックマーク / @h=履歴 / @t=タブ
+  function parseQueryPrefix(raw) {
+    const m = raw.match(/^@([bht])\s*(.*)$/i);
+    if (!m) return { filter: null, term: raw };
+    const map = { b: 'bookmark', h: 'history', t: 'tab' };
+    return { filter: map[m[1].toLowerCase()], term: m[2] };
+  }
+
+  // 開いているタブを検索（自拡張ページは除外）
+  async function searchOpenTabs(term) {
+    const tabs = await new Promise(resolve => chrome.tabs.query({}, resolve));
+    const selfPrefix = `chrome-extension://${chrome.runtime.id}`;
+    const lowerTerm = term.toLowerCase();
+    return tabs
+      .filter(tab => tab.url && !tab.url.startsWith(selfPrefix))
+      .filter(tab => !term
+        || (tab.title || '').toLowerCase().includes(lowerTerm)
+        || tab.url.toLowerCase().includes(lowerTerm))
+      .map(tab => ({
+        text: tab.title || tab.url,
+        url: tab.url,
+        type: 'tab',
+        tabId: tab.id,
+        windowId: tab.windowId,
+        relevance: term ? calculateRelevance(term, tab.title, tab.url) * 1.5 : 50
+      }));
+  }
+
+  // クイックアクション一覧（パレットモード時に表示）
+  function getQuickActions(term) {
+    const actions = [
+      { text: '設定を開く', type: 'action', actionId: 'open-settings', keywords: 'settings 設定 open せってい' },
+      { text: 'ダークモード切替', type: 'action', actionId: 'toggle-theme', keywords: 'dark theme テーマ ダーク light らいと' },
+      { text: 'ブックマーク整理を開く', type: 'action', actionId: 'open-cleanup', keywords: 'cleanup 整理 bookmark クリーン せいり' }
+    ];
+    const lowerTerm = term.toLowerCase();
+    return actions
+      .filter(a => !term
+        || a.text.toLowerCase().includes(lowerTerm)
+        || a.keywords.includes(lowerTerm))
+      .map(a => ({ ...a, relevance: 500 }));
+  }
+
+  function executeQuickAction(actionId) {
+    switch (actionId) {
+      case 'open-settings':
+        if (typeof openSettingsModal === 'function') openSettingsModal();
+        break;
+      case 'toggle-theme':
+        document.getElementById('theme-toggle-btn')?.click();
+        break;
+      case 'open-cleanup':
+        document.getElementById('open-bookmark-cleanup')?.click();
+        break;
+    }
+    hideSuggestions();
+  }
+
+  function switchToTab(tabId, windowId) {
+    chrome.tabs.update(tabId, { active: true });
+    chrome.windows.update(windowId, { focused: true });
+  }
+
   async function getSuggestions(query) {
     const maxHistoryResults = 200;
     const maxBookmarkResults = 50;
     const maxTotalSuggestions = 50;
+    const maxTabResults = 15;
 
-    let suggestions = [{ text: query, type: 'search', relevance: Infinity }];
+    const { filter, term } = parseQueryPrefix(query);
+    const searchInput = document.querySelector('.search-input');
+    const isPaletteMode = searchInput?.dataset.paletteMode === 'true';
+
+    // literal 検索アイテムはフィルター無指定時のみ
+    let suggestions = filter === null
+      ? [{ text: query, type: 'search', relevance: Infinity }]
+      : [];
 
     // 取得設定
     const settings = await new Promise(resolve => {
@@ -5197,48 +5087,68 @@ document.addEventListener('DOMContentLoaded', function () {
       );
     });
 
-    // 根据設定取得履歴建议
+    // 履歴（フィルターなし or @h）
     let historySuggestions = [];
-    if (settings.showHistorySuggestions !== false) {
-      const historyItems = await searchHistory(query, maxHistoryResults);
+    if ((!filter || filter === 'history') && settings.showHistorySuggestions !== false) {
+      const historyItems = await searchHistory(term, maxHistoryResults);
       historySuggestions = historyItems.map(item => ({
         text: item.title,
         url: item.url,
         type: 'history',
-        relevance: calculateRelevance(query, item.title, item.url),
+        relevance: calculateRelevance(term, item.title, item.url),
         timestamp: item.lastVisitTime
       }));
     }
 
-    // 根据設定取得ブックマーク建议
+    // ブックマーク（フィルターなし or @b）
     let bookmarkSuggestions = [];
-    if (settings.showBookmarkSuggestions !== false) {
+    if ((!filter || filter === 'bookmark') && settings.showBookmarkSuggestions !== false) {
       const bookmarkItems = await new Promise(resolve => {
-        chrome.bookmarks.search(query, resolve);
+        chrome.bookmarks.search(term, resolve);
       });
       bookmarkSuggestions = bookmarkItems.slice(0, maxBookmarkResults).map(item => ({
         text: item.title,
         url: item.url,
         type: 'bookmark',
-        relevance: calculateRelevance(query, item.title, item.url) * RELEVANCE_CONFIG.bookmarkRelevanceBoost
+        relevance: calculateRelevance(term, item.title, item.url) * RELEVANCE_CONFIG.bookmarkRelevanceBoost
       }));
     }
 
-    // 合并すべての建议
-    suggestions.push(
-      ...historySuggestions,
-      ...bookmarkSuggestions
-    );
+    // 開いているタブ（@t またはパレットモード）
+    let tabSuggestions = [];
+    if (filter === 'tab' || isPaletteMode) {
+      tabSuggestions = (await searchOpenTabs(term))
+        .sort((a, b) => b.relevance - a.relevance)
+        .slice(0, maxTabResults);
+    }
 
-    // 結果をソートして重複除去
-    const uniqueSuggestions = Array.from(new Set(suggestions.map(s => s.url)))
-      .map(url => suggestions.find(s => s.url === url))
-      .sort((a, b) => b.relevance - a.relevance);
+    // クイックアクション（パレットモードかつフィルターなし）
+    const actionSuggestions = (isPaletteMode && filter === null)
+      ? getQuickActions(term)
+      : [];
 
-    // 平衡和交替表示结果
+    // @t 指定時はタブのみ返す
+    if (filter === 'tab') {
+      return tabSuggestions;
+    }
+
+    suggestions.push(...historySuggestions, ...bookmarkSuggestions);
+
+    // 重複除去: URL なしアイテム（search/action）が潰れないよう複合キー
+    const dedupeKey = s =>
+      s.type === 'tab' ? `tab:${s.url}`
+      : s.url || (s.actionId ? `action:${s.actionId}` : `search:${s.text}`);
+    const seen = new Map();
+    for (const s of suggestions) {
+      const key = dedupeKey(s);
+      if (!seen.has(key)) seen.set(key, s);
+    }
+    const uniqueSuggestions = [...seen.values()].sort((a, b) => b.relevance - a.relevance);
+
+    // balanceResults は search/bookmark/history/bing のみ扱う（tab/action はバイパスして前置）
     const balancedResults = await balanceResults(uniqueSuggestions, maxTotalSuggestions);
 
-    return balancedResults;
+    return [...actionSuggestions, ...tabSuggestions, ...balancedResults];
   }
 
   function calculateRelevance(query, title, url) {
@@ -5633,6 +5543,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (suggestion.url) {
       li.setAttribute('data-url', suggestion.url);
     }
+    if (suggestion.actionId) li.setAttribute('data-action-id', suggestion.actionId);
+    if (suggestion.tabId != null) {
+      li.setAttribute('data-tab-id', suggestion.tabId);
+      li.setAttribute('data-window-id', suggestion.windowId);
+    }
     const searchSvgIcon = `<svg class="suggestion-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
   <path d="M466.624 890.432a423.296 423.296 0 0 1-423.936-423.04C42.688 233.728 231.936 42.624 466.56 42.624a423.68 423.68 0 0 1 423.936 424.64 437.952 437.952 0 0 1-56.32 213.12 47.872 47.872 0 0 1-64.128 17.28 48 48 0 0 1-17.216-64.256c29.76-50.176 43.84-106.56 43.84-166.144-1.6-183.36-148.608-330.624-330.112-330.624a330.432 330.432 0 0 0-330.112 330.624 329.408 329.408 0 0 0 330.112 330.688c57.92 0 115.776-15.68 165.824-43.904a47.872 47.872 0 0 1 64.128 17.28 48 48 0 0 1-17.152 64.192 443.584 443.584 0 0 1-212.8 54.848z" fill="#334155"></path>
   <path d="M466.624 890.432a423.296 423.296 0 0 1-423.936-423.04c0-75.264 20.288-148.928 56.32-213.12a47.872 47.872 0 0 1 64.128-17.28 48 48 0 0 1 17.216 64.256 342.08 342.08 0 0 0-43.84 166.08c0 181.76 147.072 330.688 330.112 330.688a329.408 329.408 0 0 0 330.112-330.688A330.432 330.432 0 0 0 466.56 136.704c-57.856 0-115.776 15.68-165.824 43.84a47.872 47.872 0 0 1-64.128-17.216 48 48 0 0 1 17.216-64.256A436.032 436.032 0 0 1 466.56 42.688c233.088 0 422.4 189.568 422.4 424.64a422.016 422.016 0 0 1-422.4 423.104z" fill="#334155"></path>
@@ -5644,13 +5559,25 @@ document.addEventListener('DOMContentLoaded', function () {
       ? suggestion.text.substring(0, maxTextLength) + '...' 
       : suggestion.text;
 
+    // タイプ表示ラベル（内部タイプ名をユーザー向け文言に変換）
+    const typeLabels = { tab: 'タブへ移動', action: 'アクション' };
+    const typeLabel = typeLabels[suggestion.type] || suggestion.type;
+
+    // アイコン: search=虫めがね / action=ICONS SVG / その他=favicon プレースホルダ
+    let iconHtml = '<span class="material-icons suggestion-icon"></span>';
+    if (suggestion.type === 'search') {
+      iconHtml = searchSvgIcon;
+    } else if (suggestion.type === 'action') {
+      iconHtml = `<span class="suggestion-icon">${ICONS.settings || ''}</span>`;
+    }
+
     li.innerHTML = `
-    ${suggestion.type === 'search' ? searchSvgIcon : '<span class="material-icons suggestion-icon"></span>'}
+    ${iconHtml}
     <div class="suggestion-content">
       <span class="suggestion-text" title="${suggestion.text}">${truncatedText}</span>
       ${displayUrl ? `<span class="suggestion-dash">-</span><span class="suggestion-url">${displayUrl}</span>` : ''}
     </div>
-    <span class="suggestion-type">${suggestion.type}</span>
+    <span class="suggestion-type">${typeLabel}</span>
   `;
 
     if (suggestion.url && suggestion.type !== 'search') {
@@ -5661,6 +5588,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     li.addEventListener('click', async () => {
+      if (suggestion.type === 'tab') {
+        switchToTab(suggestion.tabId, suggestion.windowId);
+        hideSuggestions();
+        return;
+      }
+      if (suggestion.type === 'action') {
+        executeQuickAction(suggestion.actionId);
+        return;
+      }
       if (suggestion.url) {
         // 根据設定决定開く方式
         chrome.storage.sync.get('openSearchInNewTab', (result) => {
@@ -5746,6 +5682,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   async function showDefaultSuggestions() {
+    // パレットモード: クイックアクション + 開いているタブを表示
+    if (searchInput?.dataset.paletteMode === 'true') {
+      const tabs = (await searchOpenTabs('')).slice(0, 8);
+      const paletteSuggestions = [...getQuickActions(''), ...tabs];
+      showSuggestions(paletteSuggestions);
+      return;
+    }
+
     // 首先チェック設定
     const settings = await new Promise(resolve => {
       chrome.storage.sync.get(
@@ -5862,6 +5806,18 @@ document.addEventListener('DOMContentLoaded', function () {
           e.stopPropagation(); // 阻止イベント冒泡
           const selectedItem = items[index];
           const suggestionType = selectedItem.getAttribute('data-type');
+          if (suggestionType === 'tab') {
+            switchToTab(
+              Number(selectedItem.dataset.tabId),
+              Number(selectedItem.dataset.windowId)
+            );
+            hideSuggestions();
+            return;
+          }
+          if (suggestionType === 'action') {
+            selectedItem.click(); // click ハンドラが executeQuickAction を呼ぶ
+            return;
+          }
           if (suggestionType === 'history' || suggestionType === 'bookmark') {
             const url = selectedItem.getAttribute('data-url');
             if (url) {
@@ -5910,6 +5866,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (isChangingSearchEngine) {
       return; // 如果正在切り替え検索エンジン，不非表示建议列表
     }
+    // パレットモードを解除
+    if (searchInput) delete searchInput.dataset.paletteMode;
     const searchForm = document.querySelector('.search-form');
     searchForm.classList.remove('focused-with-suggestions');
 
@@ -6247,13 +6205,104 @@ document.addEventListener('DOMContentLoaded', function() {
   if (settingsOverlay) {
     settingsOverlay.addEventListener('click', function() {
       const settingsSidebar = document.getElementById('settings-sidebar');
-      
+
       settingsSidebar.classList.remove('open');
       settingsOverlay.classList.remove('open');
-      document.body.style.overflow = ''; // 恢复背景滚动
+      document.body.style.overflow = '';
     });
   }
+
+  // Cmd+K (Mac) / Ctrl+K (Win/Linux) → コマンドパレット（検索フォーカス + パレットモード）
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      const searchInput = document.querySelector('.search-input');
+      if (!searchInput) return;
+      // パレットモードフラグ（検索クロージャ側が dataset 経由で読む）
+      searchInput.dataset.paletteMode = 'true';
+      searchInput.focus();
+      // 既存テキストを全選択して即上書きできるように
+      searchInput.select();
+      // 画面内に収まるようスクロール
+      searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  // グリッドキーボードナビゲーションを初期化
+  initGridKeyboardNav();
 });
+
+// ブックマークグリッドの roving tabindex + 2D 矢印キーナビゲーション
+function initGridKeyboardNav() {
+  const grid = document.getElementById('bookmarks-list');
+  if (!grid) return;
+
+  const cards = () => Array.from(grid.querySelectorAll('.bookmark-card, .bookmark-folder'));
+  const cols = () => getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+
+  // rover = Tab で到達できる唯一のカード
+  function setRover(card) {
+    cards().forEach(c => { c.tabIndex = -1; });
+    if (card) card.tabIndex = 0;
+  }
+
+  grid.addEventListener('focusin', (e) => {
+    const card = e.target.closest('.bookmark-card, .bookmark-folder');
+    if (card) setRover(card);
+  });
+
+  // 再レンダー後に rover を復元（カード配列はキャッシュしない）
+  new MutationObserver(() => {
+    const list = cards();
+    if (list.length && !list.some(c => c.tabIndex === 0)) {
+      list[0].tabIndex = 0;
+    }
+  }).observe(grid, { childList: true });
+
+  grid.addEventListener('keydown', (e) => {
+    const card = e.target.closest('.bookmark-card, .bookmark-folder');
+    if (!card) return;
+
+    const list = cards();
+    const i = list.indexOf(card);
+    const n = cols();
+    let next = null;
+
+    switch (e.key) {
+      case 'ArrowRight': next = list[i + 1]; break;
+      case 'ArrowLeft': next = list[i - 1]; break;
+      case 'ArrowDown': next = list[Math.min(i + n, list.length - 1)]; break;
+      case 'ArrowUp': next = list[Math.max(i - n, 0)]; break;
+      case 'Home': next = list[0]; break;
+      case 'End': next = list[list.length - 1]; break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        card.click();
+        return;
+      case 'ContextMenu':
+      case 'F10': {
+        if (e.key === 'F10' && !e.shiftKey) return;
+        e.preventDefault();
+        const r = card.getBoundingClientRect();
+        card.dispatchEvent(new MouseEvent('contextmenu', {
+          bubbles: true,
+          clientX: r.left + r.width / 2,
+          clientY: r.top + r.height / 2
+        }));
+        return;
+      }
+      default:
+        return;
+    }
+
+    if (next && next !== card) {
+      e.preventDefault();
+      setRover(next);
+      next.focus();
+    }
+  });
+}
 
 // 追加滚动指示器功能
 function initScrollIndicator() {
@@ -6391,17 +6440,6 @@ function initScrollIndicator() {
   // 初始チェック和ウィンドウサイズ变化时重新しいチェック
 }
 
-// 在DOMContentLoadedイベント中调用
-document.addEventListener('DOMContentLoaded', function() {
-  // 初期化虚拟滚动
-  initVirtualScroll();
-  
-  // 初期化滚动指示器
-  initScrollIndicator();
-  
-  // 其他初期化代码...
-  startPeriodicSync();
-});
 
 
 

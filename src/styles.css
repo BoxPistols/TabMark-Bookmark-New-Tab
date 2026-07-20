@@ -2,6 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══════════════════════════════════════════════
+   デザイントークン
+   ライト値を :root に、ダーク値を [data-theme="dark"] に定義。
+   initTheme() が auto を必ず light|dark に解決するため2ブロックで完結。
+   ═══════════════════════════════════════════════ */
+:root {
+  /* アクセント */
+  --color-accent: #10b981;
+  --color-accent-strong: #059669;
+  --color-accent-soft: rgba(16, 185, 129, .12);
+  --color-warning: #f59e0b; /* pin badge */
+  --color-danger: #ef4444;
+  /* サーフェス */
+  --surface-1: #ffffff;
+  --surface-2: #f3f4f6;
+  --surface-hover: #e5e7eb;
+  --border-1: #e5e7eb;
+  /* テキスト */
+  --text-1: #1f2937;
+  --text-2: #6b7280;
+  --text-inverse: #ffffff;
+  /* ジオメトリ & モーション */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, .08);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .16);
+  --duration-fast: .15s;
+  --duration-base: .3s;
+  --ease-standard: cubic-bezier(.25, .8, .25, 1);
+}
+
+[data-theme="dark"] {
+  --surface-1: #2d2d2d;
+  --surface-2: #262626;
+  --surface-hover: #404040;
+  --border-1: #404040;
+  --text-1: #e5e7eb;
+  --text-2: #9ca3af;
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, .4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .5);
+}
+
 /* ファイル先頭に追加 */
 html.loading-wallpaper {
   background: none !important;
@@ -80,7 +123,7 @@ main.flex-1 {
 
 .breadcrumb-item:hover {
   background-color: #eeeeee;
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 .breadcrumb-separator {
@@ -145,7 +188,7 @@ main.flex-1 {
 
 /* ダークモード下の壁紙コンテナスタイル */
 [data-theme="dark"] .wallpaper-option {
-  border: 2px solid #404040;
+  border: 2px solid var(--border-1);
   background-color: #242424;
 }
 
@@ -160,7 +203,7 @@ main.flex-1 {
 
 [data-theme="dark"] .custom-width {
   background-color: #1c1c1c;
-  border-color: #404040;
+  border-color: var(--border-1);
 }
 
 [data-theme="dark"] #logo-title {
@@ -183,7 +226,7 @@ main.flex-1 {
 }
 [data-theme="dark"] .bookmark-card,
 [data-theme="dark"] .bookmark-folder {
-  background-color: #404040;
+  background-color: var(--surface-hover);
   border-color: #ffffff;
   color: #ffffff;
 }
@@ -199,7 +242,7 @@ main.flex-1 {
 [data-theme="dark"] .search-input ,
 [data-theme="dark"] .search-form,
 [data-theme="dark"] .search-suggestions{
-  background-color: #404040;
+  background-color: var(--surface-hover);
   color: #ffffff;
 }
 [data-theme="dark"] .bookmarks-container {
@@ -207,7 +250,7 @@ main.flex-1 {
   color: #e0e0e0;
 }
 [data-theme="dark"]  .breadcrumb-item {
-  background-color: #404040;
+  background-color: var(--surface-hover);
   color: #ffffff;
 }
 [data-theme="dark"] .breadcrumb-item:last-child {
@@ -221,7 +264,7 @@ main.flex-1 {
   border-top: 1px solid #373737;
 }
 [data-theme="dark"] .search-suggestions-wrapper {
-  background-color: #404040;
+  background-color: var(--surface-hover);
 }
 [data-theme="dark"] .search-suggestions li {
   color: #ffffff;
@@ -231,7 +274,7 @@ main.flex-1 {
   background-color: #7a7a7a;
 }
 [data-theme="dark"] #tabs-container {
-  background-color: #404040;
+  background-color: var(--surface-hover);
 }
 [data-theme="dark"] .search-suggestions li {
   color: #ffffff;
@@ -246,7 +289,7 @@ main.flex-1 {
   fill: #242424;
 }
 [data-theme="dark"] .links-icons {
-  background-color: #404040;
+  background-color: var(--surface-hover);
 }
 [data-theme="dark"] .links-icons a {
   color: #ffffff;
@@ -255,7 +298,7 @@ main.flex-1 {
   color: #242424;
 }
 [data-theme="dark"] .settings-icon {
-  background-color: #404040;
+  background-color: var(--surface-hover);
 }
 [data-theme="dark"] .settings-icon a {
   color: #ffffff;
@@ -264,20 +307,20 @@ main.flex-1 {
   color: #242424;
 }
 [data-theme="dark"] .quick-link-item {
-  background-color: #404040;
+  background-color: var(--surface-hover);
 }
 [data-theme="dark"] #toggle-sidebar {
-  background-color: #404040;
-  border-color: #404040;
+  background-color: var(--surface-hover);
+  border-color: var(--border-1);
 }
 [data-theme="dark"] #toggle-sidebar:hover {
-  background-color: #404040;
-  border-color: #404040;
+  background-color: var(--surface-hover);
+  border-color: var(--border-1);
   color: #ffffff;
 }
 [data-theme="dark"] .custom-context-menu {
-  background-color: #404040;
-  border-color: #404040;
+  background-color: var(--surface-hover);
+  border-color: var(--border-1);
   color: #ffffff;
 }
 [data-theme="dark"] .custom-context-menu-divider {
@@ -305,9 +348,9 @@ main.flex-1 {
 [data-theme="dark"] #edit-dialog input[type="text"],
 [data-theme="dark"] #edit-dialog input[type="url"],
 [data-theme="dark"] #edit-category-dialog input[type="text"] {
-  background-color: #404040;
+  background-color: var(--surface-hover);
   color: #ffffff;
-  border-color: #404040;
+  border-color: var(--border-1);
 }
 [data-theme="dark"] .close-button {
   color: #ffffff;
@@ -427,27 +470,27 @@ main.flex-1 {
 }
 
 .wallpaper-option:hover {
-  border-color: #10b981;
+  border-color: var(--color-accent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .wallpaper-option.active {
-  border-color: #10b981;
+  border-color: var(--color-accent);
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
 }
 
 /* ダークモード対応 */
 [data-theme="dark"] .wallpaper-option {
-  border-color: #404040;
+  border-color: var(--border-1);
 }
 
 [data-theme="dark"] .wallpaper-option:hover {
-  border-color: #10b981;
+  border-color: var(--color-accent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 [data-theme="dark"] .wallpaper-option.active {
-  border-color: #10b981;
+  border-color: var(--color-accent);
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
 }
 
@@ -512,7 +555,7 @@ main {
 .wallpaper-actions button:hover,
 .wallpaper-actions label:hover {
   background-color: #e5e7eb;
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 .wallpaper-actions .material-icons {
@@ -523,7 +566,7 @@ main {
 /* ダークモード対応 */
 [data-theme="dark"] .wallpaper-actions button,
 [data-theme="dark"] .wallpaper-actions label {
-  background-color: #404040;
+  background-color: var(--surface-hover);
   border-color: #4b5563;
   color: #ffffff;
 }
@@ -552,7 +595,7 @@ main {
 }
 
 .settings-bg-option.active {
-  border-color: #10b981;
+  border-color: var(--color-accent);
 }
 
 
@@ -612,7 +655,7 @@ main {
 
 /* ダークモード下の壁紙コンテナスタイル */
 [data-theme="dark"] .wallpaper-option {
-  border: 2px solid #404040;
+  border: 2px solid var(--border-1);
   background-color: #242424;
 }
 
@@ -622,13 +665,13 @@ main {
 }
 
 [data-theme="dark"] .settings-bg-option.active {
-  border-color: #10b981;
+  border-color: var(--color-accent);
     opacity: 1;
 }
 
 [data-theme="dark"] .bookmark-folder:hover,
 [data-theme="dark"] .bookmark-folder:hover .card-title {
-  background-color: #404040;
+  background-color: var(--surface-hover);
   color: #ffffff !important;
 }
 
@@ -651,7 +694,7 @@ main {
 }
 
 [data-theme="dark"] .wallpaper-options::-webkit-scrollbar-track {
-    background: #2d2d2d;
+    background: var(--surface-1);
 }
 
 [data-theme="dark"] .wallpaper-options::-webkit-scrollbar-thumb {
@@ -708,19 +751,19 @@ main {
 }
 /* ダークモード対応 */
 [data-theme="dark"] .about-link {
-  background-color: #2d2d2d;
+  background-color: var(--surface-1);
   color: #e5e7eb;
   border: 1px solid #4b5563;
 }
 
 [data-theme="dark"] .about-link:hover {
-  background-color: #404040;
-  color: #10b981;
+  background-color: var(--surface-hover);
+  color: var(--color-accent);
 }
 [data-theme="dark"] .settings-sidebar {
   background-color: #1c1c1c;
   box-shadow: -1px 0 5px rgba(0, 0, 0, 0.05); /* シャドウを軽減 */
-  border-left: 1px solid #404040; /* 左ボーダーを追加 */
+  border-left: 1px solid var(--border-1); /* 左ボーダーを追加 */
 }
 /* ダークモード対応 */
 [data-theme="dark"] .official-website a {
@@ -736,8 +779,8 @@ main {
 }
 /* styles.cssファイルに追加 */
 [data-theme="dark"] #theme-toggle-btn {
-  background: #404040;
-  border-color: #404040;
+  background: var(--surface-hover);
+  border-color: var(--border-1);
   padding: 8px;
   /* パディングを追加 */
   border-radius: 8px;
@@ -747,7 +790,7 @@ main {
 }
 
 [data-theme="dark"] #theme-toggle-btn:hover {
-  background-color: #404040;
+  background-color: var(--surface-hover);
   /* ホバー時の背景色 */
 }
 
@@ -775,7 +818,7 @@ main {
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background-color: #10b981;
+  background-color: var(--color-accent);
   color: white;
   border: none;
   border-radius: 8px;
@@ -784,7 +827,7 @@ main {
 }
 
 .primary-button:hover {
-  background-color: #10b981;
+  background-color: var(--color-accent);
 }
 
 .primary-button .material-icons {
@@ -804,14 +847,14 @@ main {
 
   html[data-theme="auto"] .custom-width {
     background-color: #1c1c1c;
-    border-color: #404040;
+    border-color: var(--border-1);
   }
 
   /* 既存のダークモードスタイルを継承 */
   html[data-theme="auto"] .search-input,
   html[data-theme="auto"] .search-form,
   html[data-theme="auto"] .search-suggestions {
-    background-color: #404040;
+    background-color: var(--surface-hover);
     color: #ffffff;
   }
 
@@ -848,6 +891,31 @@ main {
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0.75rem;
+}
+
+/* ピン留めバッジ */
+.bookmark-card {
+  position: relative;
+}
+
+.pin-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  color: #f59e0b;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.pin-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+[data-theme="dark"] .pin-badge {
+  color: #fbbf24;
 }
 
 /* レイアウト設定ページスタイル */
@@ -910,7 +978,7 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 18px;
   height: 18px;
-  background: #10b981;
+  background: var(--color-accent);
   border-radius: 50%;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -930,7 +998,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 #width-preview-count {
   font-weight: 600;
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 /* ダークモード対応 */
@@ -1022,7 +1090,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 /* 検索エンジンダイアログのダークモードスタイル */
 [data-theme="dark"] .modal .modal-content {
   background-color: #242424;
-  border-color: #404040;
+  border-color: var(--border-1);
   color: #e5e7eb;
 }
 
@@ -1039,7 +1107,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 [data-theme="dark"] .search-engine-item:hover {
-  background-color: #404040;
+  background-color: var(--surface-hover);
 }
 
 [data-theme="dark"] .search-engine-name {
@@ -1052,12 +1120,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 [data-theme="dark"] .custom-input {
   background-color: #242424;
-  border-color: #404040;
+  border-color: var(--border-1);
   color: #e5e7eb;
 }
 
 [data-theme="dark"] .custom-input:focus {
-  border-color: #10b981;
+  border-color: var(--color-accent);
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
 }
 
@@ -1085,18 +1153,18 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 /* ダークモード下のローディングアニメーションスタイル */
 [data-theme="dark"] .icon-loading-spinner {
-  border-color: #404040;
-  border-top-color: #10b981;
+  border-color: var(--border-1);
+  border-top-color: var(--color-accent);
 }
 
 /* ダークモード下のチェックボックススタイル */
 [data-theme="dark"] .custom-checkbox input:checked + .checkmark {
-  background-color: #10b981;
-  border-color: #10b981;
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 [data-theme="dark"] .custom-checkbox .checkmark {
-  border-color: #404040;
+  border-color: var(--border-1);
   background-color: #242424;
 }
 
@@ -1132,13 +1200,13 @@ input[type="range"]::-webkit-slider-thumb:hover {
 /* ダークモード下で閉じるボタンの背景色をモーダルと統一 */
 [data-theme="dark"] .modal .close-button.settings-modal-close {
   background-color: #242424;
-  border-color: #404040;
+  border-color: var(--border-1);
 }
 
 /* 検索エンジンドロップダウンのダークモードスタイル */
 [data-theme="dark"] .search-engine-dropdown {
   background-color: #242424;
-  border-color: #404040;
+  border-color: var(--border-1);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
 }
 
@@ -1161,19 +1229,19 @@ input[type="range"]::-webkit-slider-thumb:hover {
 /* 検索エンジン追加ボタンのダークモード */
 [data-theme="dark"] .add-engine {
   color: #9ca3af;
-  border-color: #404040;
+  border-color: var(--border-1);
   background-color: #333333;
 }
 
 [data-theme="dark"] .add-engine:hover {
-  background-color: #404040;
-  border-color: #10b981;
+  background-color: var(--surface-hover);
+  border-color: var(--color-accent);
   color: #e5e7eb;
 }
 
 /* ドロップダウン区切り線のダークモード */
 [data-theme="dark"] .search-engine-dropdown .divider {
-  border-color: #404040;
+  border-color: var(--border-1);
 }
 
 /* ドロップダウンアイコンのダークモード */
@@ -1281,19 +1349,19 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .theme-select:hover {
-    border-color: #10b981;
+    border-color: var(--color-accent);
 }
 
 .theme-select:focus {
     outline: none;
-    border-color: #10b981;
+    border-color: var(--color-accent);
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
 }
 
 /* ダークモード下の矢印の色 */
 [data-theme="dark"] .theme-select {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23E5E7EB'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-    background-color: #404040;
+    background-color: var(--surface-hover);
     border-color: #4b5563;
     color: #e5e7eb;
 }
@@ -1304,17 +1372,17 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 [data-theme="dark"] .theme-select {
-    background-color: #404040;
+    background-color: var(--surface-hover);
     border-color: #4b5563;
     color: #e5e7eb;
 }
 
 [data-theme="dark"] .theme-select:hover {
-    border-color: #10b981;
+    border-color: var(--color-accent);
 }
 
 [data-theme="dark"] .theme-select:focus {
-    border-color: #10b981;
+    border-color: var(--color-accent);
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
 }
 /* デフォルトフォルダー切替エリアのスタイルを変更 */
@@ -1417,7 +1485,7 @@ body .default-folders-tabs.sidebar-expanded {
 }
 
 [data-theme="dark"] .folder-tab.active {
-  background-color: #10b981;
+  background-color: var(--color-accent);
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3); /* ダークモード下でのグロー効果を調整 */
 }
 
@@ -1450,7 +1518,7 @@ body .default-folders-tabs.sidebar-expanded {
 
 /* ダークモード対応 */
 [data-theme="dark"] .interface-elements-settings::-webkit-scrollbar-track {
-  background: #2d2d2d;
+  background: var(--surface-1);
 }
 
 [data-theme="dark"] .interface-elements-settings::-webkit-scrollbar-thumb {
@@ -1474,9 +1542,23 @@ body .default-folders-tabs.sidebar-expanded {
   background-color: #f0f0f0;
 }
 
+/* ダークモード対応 — 汎用トグル行 */
+[data-theme="dark"] .setting-option {
+  background-color: var(--surface-1);
+  color: #e5e7eb;
+}
+
+[data-theme="dark"] .setting-option:hover {
+  background-color: #363636;
+}
+
+[data-theme="dark"] .switch-label {
+  color: #e5e7eb;
+}
+
 /* ダークモード対応 */
 [data-theme="dark"] .interface-elements-settings .setting-option {
-  background-color: #2d2d2d;
+  background-color: var(--surface-1);
 }
 
 [data-theme="dark"] .interface-elements-settings .setting-option:hover {
@@ -1500,13 +1582,13 @@ body .default-folders-tabs.sidebar-expanded {
 
 /* ダークモード対応 */
 [data-theme="dark"] .search-suggestions-settings {
-  background: #2d2d2d;
+  background: var(--surface-1);
 }
 
 
 
 [data-theme="dark"] .search-suggestions-settings .setting-option:hover {
-  background-color: #404040;
+  background-color: var(--surface-hover);
 }
 
 /* 設定サイドバーをオーバーレイなしに変更 */
@@ -1627,11 +1709,11 @@ body .default-folders-tabs.sidebar-expanded {
 
 .settings-tab-button:hover {
   background-color: #f3f4f6;
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 .settings-tab-button.active {
-  background-color: #10b981;
+  background-color: var(--color-accent);
   color: #ffffff;
   font-weight: 500;
 }
@@ -1647,15 +1729,15 @@ body .default-folders-tabs.sidebar-expanded {
 
 [data-theme="dark"] .settings-tab-button:hover {
   background-color: #374151;
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 [data-theme="dark"] .settings-tab-button.active {
-  background-color: #10b981;
+  background-color: var(--color-accent);
   color: #ffffff;
 }
 [data-theme="dark"] .settings-sidebar-header {
-  border-bottom: 1px solid #404040;
+  border-bottom: 1px solid var(--border-1);
 }
 [data-theme="dark"] .settings-sidebar-close:hover {
   color: #ffffff;
@@ -1711,16 +1793,16 @@ body .default-folders-tabs.sidebar-expanded {
 }
 
 [data-theme="dark"] #card-height-settings {
-  background-color: #2d2d2d;
+  background-color: var(--surface-1);
   color: #e5e7eb;
 }
 
 /* ダークモード対応 */
 [data-theme="dark"] #container-width-settings {
-  background: #2d2d2d;
+  background: var(--surface-1);
 }
 [data-theme="dark"] #floating-width-settings {
-  background: #2d2d2d;
+  background: var(--surface-1);
 }
 .settings-tab-content p {
   font-size: 14px;
@@ -1802,19 +1884,19 @@ body .default-folders-tabs.sidebar-expanded {
 
 .donate-list-button:hover {
   background-color: #e5e7eb;
-  color: #10b981;
+  color: var(--color-accent);
   transform: none;
 }
 
 [data-theme="dark"] .donate-list-button {
-  background-color: #2d2d2d;
+  background-color: var(--surface-1);
   color: #e5e7eb;
   border: 1px solid #4b5563;
 }
 
 [data-theme="dark"] .donate-list-button:hover {
-  background-color: #404040;
-  color: #10b981;
+  background-color: var(--surface-hover);
+  color: var(--color-accent);
 }
 
 /* 互換性のためdonate-list-linkスタイルを維持 */
@@ -1872,7 +1954,7 @@ body .default-folders-tabs.sidebar-expanded {
 .donate-thank-you {
   font-size: 16px;
   font-weight: 600;
-  color: #10b981;
+  color: var(--color-accent);
   text-align: center;
   margin-top: 16px;
 }
@@ -1883,7 +1965,7 @@ body .default-folders-tabs.sidebar-expanded {
 }
 
 [data-theme="dark"] .donate-option {
-  background-color: #2d2d2d;
+  background-color: var(--surface-1);
 }
 
 [data-theme="dark"] .donate-option-title {
@@ -1895,7 +1977,7 @@ body .default-folders-tabs.sidebar-expanded {
 }
 
 [data-theme="dark"] .donate-thank-you {
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 /* ホバーとアクティブ状態のアニメーションを最適化 */
@@ -1908,7 +1990,7 @@ body .default-folders-tabs.sidebar-expanded {
 .folder-tab.active {
   width: 10px;
   height: 10px;
-  background-color: #10b981;
+  background-color: var(--color-accent);
   transform: scale(1.2);
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); /* グロー効果を追加 */
 }
@@ -1966,7 +2048,7 @@ body .default-folders-tabs.sidebar-expanded {
 
 .shortcut-item:hover {
   background-color: #f8f9fa;
-  border-color: #10b981;
+  border-color: var(--color-accent);
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
@@ -2008,7 +2090,7 @@ body .default-folders-tabs.sidebar-expanded {
 
 .shortcut-item:hover .shortcut-arrow {
   transform: translateX(2px);
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 /* ダークモード対応 */
@@ -2019,7 +2101,7 @@ body .default-folders-tabs.sidebar-expanded {
 
 [data-theme="dark"] .shortcut-item:hover {
   background-color: #2d3748;
-  border-color: #10b981;
+  border-color: var(--color-accent);
 }
 
 [data-theme="dark"] .shortcut-name {
@@ -2035,7 +2117,7 @@ body .default-folders-tabs.sidebar-expanded {
 }
 
 [data-theme="dark"] .shortcut-item:hover .shortcut-arrow {
-  color: #10b981;
+  color: var(--color-accent);
 }
 
 /* Bing壁紙スタイル */
@@ -2125,12 +2207,207 @@ body .default-folders-tabs.sidebar-expanded {
 
 /* Bing壁紙のアクティブ状態スタイル */
 .bing-wallpaper-item.active {
-    border: 2px solid var(--primary-color, #10b981);
+    border: 2px solid var(--primary-color, var(--color-accent));
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 /* ダークモード下のアクティブ状態スタイル */
 [data-theme="dark"] .bing-wallpaper-item.active {
-    border-color: var(--primary-color, #10b981);
+    border-color: var(--primary-color, var(--color-accent));
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* ═══════════════════════════════════════════════
+   Peer × SyncGrid — 完全改善
+   ═══════════════════════════════════════════════ */
+
+/* ── setting-option: flex → CSS Grid ── */
+.setting-option {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── peer input: 視覚的に非表示（sr-only 相当）── */
+.setting-peer {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ── peer → スイッチ状態（output.css の input:checked + .slider を上書き）── */
+.setting-peer:checked ~ .switch .slider {
+  background-color: var(--color-accent);
+}
+.setting-peer:focus-visible ~ .switch .slider {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+.setting-peer:checked ~ .switch .slider::before {
+  transform: translateX(16px);
+}
+
+/* ── peer → ラベル色変化 ── */
+.setting-peer:checked ~ .switch-label {
+  color: #059669;
+  font-weight: 500;
+}
+[data-theme="dark"] .setting-peer:checked ~ .switch-label {
+  color: #34d399;
+}
+
+/* ── タブ radio: 非表示 ── */
+.tab-radio {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ── CSS :has() によるタブコンテンツ表示制御 ── */
+.settings-tab-content { display: none !important; }
+
+.settings-layout:has(#tab-appearance:checked) #appearance-settings,
+.settings-layout:has(#tab-layout:checked) #layout-settings,
+.settings-layout:has(#tab-search:checked) #search-settings,
+.settings-layout:has(#tab-floating-ball:checked) #floating-ball-settings,
+.settings-layout:has(#tab-quick-links:checked) #quick-links-settings,
+.settings-layout:has(#tab-link-opening:checked) #link-opening-settings,
+.settings-layout:has(#tab-bookmark-management:checked) #bookmark-management-settings,
+.settings-layout:has(#tab-wheel-switching:checked) #wheel-switching-settings,
+.settings-layout:has(#tab-shortcuts:checked) #shortcuts-settings,
+.settings-layout:has(#tab-donate:checked) #donate-settings,
+.settings-layout:has(#tab-about:checked) #about-settings {
+  display: block !important;
+}
+
+/* ── CSS :has() によるアクティブタブボタンスタイル ── */
+.settings-layout:has(#tab-appearance:checked)          label[for="tab-appearance"],
+.settings-layout:has(#tab-layout:checked)              label[for="tab-layout"],
+.settings-layout:has(#tab-search:checked)              label[for="tab-search"],
+.settings-layout:has(#tab-floating-ball:checked)       label[for="tab-floating-ball"],
+.settings-layout:has(#tab-quick-links:checked)         label[for="tab-quick-links"],
+.settings-layout:has(#tab-link-opening:checked)        label[for="tab-link-opening"],
+.settings-layout:has(#tab-bookmark-management:checked) label[for="tab-bookmark-management"],
+.settings-layout:has(#tab-wheel-switching:checked)     label[for="tab-wheel-switching"],
+.settings-layout:has(#tab-shortcuts:checked)           label[for="tab-shortcuts"],
+.settings-layout:has(#tab-donate:checked)              label[for="tab-donate"],
+.settings-layout:has(#tab-about:checked)               label[for="tab-about"] {
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/* ── タブボタン（label化後）のリセット ── */
+label.settings-tab-button {
+  display: block;
+  cursor: pointer;
+  border: none;
+  background: none;
+  text-align: left;
+  width: 100%;
+}
+
+/* ═══════════════════════════════════════════════
+   設定パネル UX（検索・データ管理）
+   ═══════════════════════════════════════════════ */
+
+/* ── 設定検索ボックス ── */
+.settings-search {
+  padding: 0 4px 10px;
+}
+
+.settings-search input {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--text-1);
+  background-color: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--duration-fast);
+}
+
+.settings-search input:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+
+/* 検索フィルターで隠す行 */
+.search-hidden {
+  display: none !important;
+}
+
+/* マッチ0件のタブを減光 */
+.settings-tab-button.no-match {
+  opacity: .4;
+}
+
+/* ── データ管理セクション ── */
+.data-management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  color: var(--text-inverse);
+  background-color: var(--color-danger);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: opacity var(--duration-fast);
+}
+
+.danger-button:hover {
+  opacity: .85;
+}
+
+/* ═══════════════════════════════════════════════
+   グリッドキーボードナビゲーション + カードホバー統一
+   （インライン JS transform を CSS へ移行）
+   ═══════════════════════════════════════════════ */
+.bookmark-card.card:hover {
+  transform: scale(1.03);
+  box-shadow: var(--shadow-1);
+}
+
+.bookmark-card:focus-visible,
+.bookmark-folder:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  transform: scale(1.03);
+}
+
+[data-theme="dark"] .bookmark-card:focus-visible,
+[data-theme="dark"] .bookmark-folder:focus-visible {
+  outline-color: #34d399;
+}
+
+/* ═══════════════════════════════════════════════
+   コマンドパレット: サジェストタイプ別アクセント
+   ═══════════════════════════════════════════════ */
+.search-suggestions li[data-type="action"] .suggestion-type {
+  color: var(--color-accent);
+}
+
+.search-suggestions li[data-type="tab"] .suggestion-type {
+  color: #3b82f6;
+}
+
+[data-theme="dark"] .search-suggestions li[data-type="action"] .suggestion-type {
+  color: #34d399;
+}
+
+[data-theme="dark"] .search-suggestions li[data-type="tab"] .suggestion-type {
+  color: #60a5fa;
 }

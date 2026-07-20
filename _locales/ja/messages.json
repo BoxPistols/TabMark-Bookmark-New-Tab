@@ -81,15 +81,15 @@
     },
     "settingsTitle": {
         "message": "設定",
-        "description": "設定モーダルのタイトル"
+        "description": "設定のタイトル"
     },
     "appearanceTab": {
         "message": "外観",
-        "description": "外観設定タブ名"
+        "description": "外観設定タブ"
     },
     "floatingBallTab": {
-        "message": "フローティングボール設定",
-        "description": "フローティングボール設定タブ名"
+        "message": "フローティングボール",
+        "description": "フローティングボール設定タブ"
     },
     "languageTab": {
         "message": "言語",
@@ -122,10 +122,6 @@
     "chineseOption": {
         "message": "中文（简体）",
         "description": "簡体字中国語の言語オプション"
-    },
-    "confirmDeleteMessage": {
-        "message": "本当に \"$1\" を削除しますか？",
-        "description": "アイテムを削除する確認メッセージ"
     },
     "confirmDeleteBookmark": {
         "message": "本当にブックマーク \"$1\" を削除しますか？",
@@ -219,34 +215,6 @@
         "message": "さらに多くの検索サポートが近日公開予定",
         "description": "さらに多くの検索サポートのトースト通知"
     },
-    "settingsTitle": {
-        "message": "設定",
-        "description": "設定のタイトル"
-    },
-    "appearanceTab": {
-        "message": "外観",
-        "description": "外観設定タブ"
-    },
-    "floatingBallTab": {
-        "message": "フローティングボール",
-        "description": "フローティングボール設定タブ"
-    },
-    "backgroundColorTitle": {
-        "message": "背景色",
-        "description": "背景色設定のタイトル"
-    },
-    "floatingBallSettingsTitle": {
-        "message": "フローティングボール設定",
-        "description": "フローティングボール設定のタイトル"
-    },
-    "floatingBallDescription": {
-        "message": "フローティングボールを有効にすると、ページの右上にクリック可能なフローティングアイコンが表示され、検索エンジンやブックマークに素早くアクセスできます。",
-        "description": "フローティングボール機能の説明"
-    },
-    "enableFloatingBall": {
-        "message": "フローティングボールを有効にする",
-        "description": "フローティングボールを有効にするオプション"
-    },
     "historyLinkTitle": {
         "message": "履歴",
         "description": "履歴リンクのタイトル"
@@ -258,14 +226,6 @@
     "passwordsLinkTitle": {
         "message": "パスワード",
         "description": "パスワードリンクのタイトル"
-    },
-    "extensionsLinkTitle": {
-        "message": "拡張機能",
-        "description": "拡張機能リンクのタイトル"
-    },
-    "settingsLinkTitle": {
-        "message": "設定",
-        "description": "設定リンクのタイトル"
     },
     "confirmDeleteQuickLinkMessage": {
         "message": "本当に \"$1\" を削除しますか？",
@@ -843,5 +803,26 @@
     "presetWallpaperTitle": {
         "message": "プリセット壁紙",
         "description": "プリセット壁紙設定のタイトル"
+    },
+    "settingsSearchPlaceholder": {
+        "message": "設定を検索..."
+    },
+    "dataManagementTitle": {
+        "message": "データ管理"
+    },
+    "resetAllSettings": {
+        "message": "すべてリセット"
+    },
+    "resetAllConfirmMessage": {
+        "message": "すべての設定を既定値に戻しますか？テーマと壁紙は保持されます。"
+    },
+    "exportSettings": {
+        "message": "設定をエクスポート"
+    },
+    "importSettings": {
+        "message": "設定をインポート"
+    },
+    "importSettingsError": {
+        "message": "インポート失敗: 設定ファイルが不正です。"
     }
 }
